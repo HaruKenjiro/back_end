@@ -10,9 +10,13 @@ class AsetTidakTerpakai extends Model
     use HasFactory;
 
     protected $table = 'aset_tidak_terpakai';
+
     protected $primaryKey = 'id_pengalihan';
+
     public $incrementing = false;
+
     protected $keyType = 'string';
+
     public $timestamps = true;
 
     protected $fillable = [
@@ -66,6 +70,7 @@ class AsetTidakTerpakai extends Model
         if ($this->jenis_aset === 'Kendaraan') {
             return $this->asetKendaraan;
         }
+
         return $this->asetBarang;
     }
 }

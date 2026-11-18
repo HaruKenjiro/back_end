@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
@@ -37,10 +37,10 @@ return new class extends Migration
 
             // Foreign key to bast table with cascade delete
             $table->foreign('id_bast')
-                  ->references('id_bast')
-                  ->on('bast')
-                  ->cascadeOnDelete()
-                  ->cascadeOnUpdate();
+                ->references('id_bast')
+                ->on('bast')
+                ->cascadeOnDelete()
+                ->cascadeOnUpdate();
         });
     }
 

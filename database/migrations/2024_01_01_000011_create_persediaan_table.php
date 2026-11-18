@@ -13,7 +13,7 @@ return new class extends Migration
     public function up(): void
     {
         // Jika tabel persediaan belum ada, buat sekarang
-        if (!Schema::hasTable('persediaan')) {
+        if (! Schema::hasTable('persediaan')) {
             Schema::create('persediaan', function (Blueprint $table) {
                 $table->id();
                 $table->year('tahun');

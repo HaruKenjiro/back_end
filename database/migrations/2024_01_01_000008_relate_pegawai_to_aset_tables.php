@@ -13,25 +13,25 @@ return new class extends Migration
     {
         // 1. Update aset_barang: Add foreign key kode_pegawai to pegawai table
         Schema::table('aset_barang', function (Blueprint $table) {
-            if (!Schema::hasColumn('aset_barang', 'kode_pegawai')) {
+            if (! Schema::hasColumn('aset_barang', 'kode_pegawai')) {
                 $table->string('kode_pegawai', 50)->nullable()->after('ruangan');
                 $table->foreign('kode_pegawai')
-                      ->references('kode_pegawai')
-                      ->on('pegawai')
-                      ->nullOnDelete()
-                      ->cascadeOnUpdate();
+                    ->references('kode_pegawai')
+                    ->on('pegawai')
+                    ->nullOnDelete()
+                    ->cascadeOnUpdate();
             }
         });
 
         // 2. Update aset_kendaraan: Add foreign key kode_pegawai to pegawai table
         Schema::table('aset_kendaraan', function (Blueprint $table) {
-            if (!Schema::hasColumn('aset_kendaraan', 'kode_pegawai')) {
+            if (! Schema::hasColumn('aset_kendaraan', 'kode_pegawai')) {
                 $table->string('kode_pegawai', 50)->nullable()->after('no_polisi');
                 $table->foreign('kode_pegawai')
-                      ->references('kode_pegawai')
-                      ->on('pegawai')
-                      ->nullOnDelete()
-                      ->cascadeOnUpdate();
+                    ->references('kode_pegawai')
+                    ->on('pegawai')
+                    ->nullOnDelete()
+                    ->cascadeOnUpdate();
             }
         });
 
@@ -59,7 +59,7 @@ return new class extends Migration
                 $table->dropForeign(['kode_pegawai']);
                 $table->dropColumn('kode_pegawai');
             }
-            if (!Schema::hasColumn('aset_barang', 'pemegang')) {
+            if (! Schema::hasColumn('aset_barang', 'pemegang')) {
                 $table->string('pemegang', 100)->nullable()->after('ruangan');
             }
         });
@@ -69,7 +69,7 @@ return new class extends Migration
                 $table->dropForeign(['kode_pegawai']);
                 $table->dropColumn('kode_pegawai');
             }
-            if (!Schema::hasColumn('aset_kendaraan', 'pemegang')) {
+            if (! Schema::hasColumn('aset_kendaraan', 'pemegang')) {
                 $table->string('pemegang', 100)->nullable()->after('no_polisi');
             }
         });

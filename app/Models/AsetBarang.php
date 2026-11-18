@@ -10,9 +10,13 @@ class AsetBarang extends Model
     use HasFactory;
 
     protected $table = 'aset_barang';
+
     protected $primaryKey = 'kode_barang';
+
     public $incrementing = false;
+
     protected $keyType = 'string';
+
     public $timestamps = false;
 
     protected $fillable = [

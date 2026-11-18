@@ -4,8 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Models\Bast;
 use App\Models\BastItem;
-use App\Models\AsetBarang;
-use App\Models\AsetKendaraan;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -23,16 +21,16 @@ class BastController extends Controller
             $search = $request->query('search');
             $query->where(function ($q) use ($search) {
                 $q->where('nomor_surat', 'like', "%{$search}%")
-                  ->orWhere('pihak1_nama', 'like', "%{$search}%")
-                  ->orWhere('pihak2_nama', 'like', "%{$search}%")
-                  ->orWhere('pihak2_nip', 'like', "%{$search}%")
-                  ->orWhere('pihak2_ruangan', 'like', "%{$search}%")
-                  ->orWhereHas('items', function ($sub) use ($search) {
-                      $sub->where('nama_aset', 'like', "%{$search}%")
-                          ->orWhere('kode_aset', 'like', "%{$search}%")
-                          ->orWhere('merk_type', 'like', "%{$search}%")
-                          ->orWhere('no_polisi', 'like', "%{$search}%");
-                  });
+                    ->orWhere('pihak1_nama', 'like', "%{$search}%")
+                    ->orWhere('pihak2_nama', 'like', "%{$search}%")
+                    ->orWhere('pihak2_nip', 'like', "%{$search}%")
+                    ->orWhere('pihak2_ruangan', 'like', "%{$search}%")
+                    ->orWhereHas('items', function ($sub) use ($search) {
+                        $sub->where('nama_aset', 'like', "%{$search}%")
+                            ->orWhere('kode_aset', 'like', "%{$search}%")
+                            ->orWhere('merk_type', 'like', "%{$search}%")
+                            ->orWhere('no_polisi', 'like', "%{$search}%");
+                    });
             });
         }
 
@@ -67,8 +65,8 @@ class BastController extends Controller
         return DB::transaction(function () use ($request) {
             // Generate id_bast unik jika belum ada dari frontend
             $idBast = $request->input('id_bast');
-            if (!$idBast) {
-                $idBast = 'BAST-' . time() . '-' . rand(100, 999);
+            if (! $idBast) {
+                $idBast = 'BAST-'.time().'-'.rand(100, 999);
             }
 
             $bast = Bast::create([
@@ -90,7 +88,7 @@ class BastController extends Controller
                 'pihak2_pangkat' => $request->pihak2_pangkat,
                 'pihak2_alamat' => $request->pihak2_alamat,
                 'pihak2_kode_pegawai' => $request->pihak2_kode_pegawai,
-                'pakai_mengetahui' => (bool)$request->input('pakai_mengetahui', false),
+                'pakai_mengetahui' => (bool) $request->input('pakai_mengetahui', false),
                 'mengetahui_nama' => $request->mengetahui_nama,
                 'mengetahui_nip' => $request->mengetahui_nip,
                 'mengetahui_jabatan' => $request->mengetahui_jabatan,
@@ -110,7 +108,7 @@ class BastController extends Controller
                         'nama_aset' => $item['nama_aset'] ?? '-',
                         'nomor_register' => $item['nomor_register'] ?? null,
                         'merk_type' => $item['merk_type'] ?? null,
-                        'tahun' => isset($item['tahun']) ? (string)$item['tahun'] : null,
+                        'tahun' => isset($item['tahun']) ? (string) $item['tahun'] : null,
                         'kondisi_saat_serah' => $item['kondisi_saat_serah'] ?? 'Baik',
                         'kelengkapan' => $item['kelengkapan'] ?? null,
                         'catatan' => $item['catatan'] ?? null,
@@ -140,7 +138,7 @@ class BastController extends Controller
     {
         $bast = Bast::with('items')->where('id_bast', $id)->first();
 
-        if (!$bast) {
+        if (! $bast) {
             return response()->json([
                 'success' => false,
                 'message' => 'Dokumen BAST tidak ditemukan',
@@ -160,7 +158,7 @@ class BastController extends Controller
     {
         $bast = Bast::where('id_bast', $id)->first();
 
-        if (!$bast) {
+        if (! $bast) {
             return response()->json([
                 'success' => false,
                 'message' => 'Dokumen BAST tidak ditemukan',
@@ -209,7 +207,7 @@ class BastController extends Controller
                         'nama_aset' => $item['nama_aset'] ?? '-',
                         'nomor_register' => $item['nomor_register'] ?? null,
                         'merk_type' => $item['merk_type'] ?? null,
-                        'tahun' => isset($item['tahun']) ? (string)$item['tahun'] : null,
+                        'tahun' => isset($item['tahun']) ? (string) $item['tahun'] : null,
                         'kondisi_saat_serah' => $item['kondisi_saat_serah'] ?? 'Baik',
                         'kelengkapan' => $item['kelengkapan'] ?? null,
                         'catatan' => $item['catatan'] ?? null,
@@ -239,7 +237,7 @@ class BastController extends Controller
     {
         $bast = Bast::where('id_bast', $id)->first();
 
-        if (!$bast) {
+        if (! $bast) {
             return response()->json([
                 'success' => false,
                 'message' => 'Dokumen BAST tidak ditemukan',
@@ -260,13 +258,13 @@ class BastController extends Controller
      */
     public function generateNomor(Request $request)
     {
-        $tahun = (int)date('Y');
+        $tahun = (int) date('Y');
         $existingBasts = Bast::where('nomor_surat', 'like', "%/{$tahun}")->get();
-        
+
         $maxNum = 0;
         foreach ($existingBasts as $b) {
             if (preg_match('/000\.2\.3\.2\/(\d+)\/Disnakertrans/', $b->nomor_surat, $m)) {
-                $num = (int)$m[1];
+                $num = (int) $m[1];
                 if ($num > $maxNum) {
                     $maxNum = $num;
                 }

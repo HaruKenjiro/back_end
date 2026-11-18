@@ -10,9 +10,13 @@ class PerencanaanPembelian extends Model
     use HasFactory;
 
     protected $table = 'perencanaan_pembelian';
+
     protected $primaryKey = 'id_rencana';
+
     public $incrementing = false;
+
     protected $keyType = 'string';
+
     public $timestamps = false;
 
     protected $fillable = [

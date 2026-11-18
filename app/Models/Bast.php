@@ -10,8 +10,11 @@ class Bast extends Model
     use HasFactory;
 
     protected $table = 'bast';
+
     protected $primaryKey = 'id_bast';
+
     public $incrementing = false;
+
     protected $keyType = 'string';
 
     protected $fillable = [

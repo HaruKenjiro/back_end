@@ -18,9 +18,9 @@ class RuanganController extends Controller
             $search = $request->query('search');
             $query->where(function ($q) use ($search) {
                 $q->where('nama_ruangan', 'like', "%{$search}%")
-                  ->orWhere('id_ruangan', 'like', "%{$search}%")
-                  ->orWhere('gedung', 'like', "%{$search}%")
-                  ->orWhere('penanggung_jawab', 'like', "%{$search}%");
+                    ->orWhere('id_ruangan', 'like', "%{$search}%")
+                    ->orWhere('gedung', 'like', "%{$search}%")
+                    ->orWhere('penanggung_jawab', 'like', "%{$search}%");
             });
         }
 
@@ -79,7 +79,7 @@ class RuanganController extends Controller
     {
         $ruangan = Ruangan::where('id_ruangan', $id)->first();
 
-        if (!$ruangan) {
+        if (! $ruangan) {
             return response()->json([
                 'success' => false,
                 'message' => 'Ruangan tidak ditemukan',
@@ -99,7 +99,7 @@ class RuanganController extends Controller
     {
         $ruangan = Ruangan::where('id_ruangan', $id)->first();
 
-        if (!$ruangan) {
+        if (! $ruangan) {
             return response()->json([
                 'success' => false,
                 'message' => 'Ruangan tidak ditemukan',
@@ -136,7 +136,7 @@ class RuanganController extends Controller
     {
         $ruangan = Ruangan::where('id_ruangan', $id)->first();
 
-        if (!$ruangan) {
+        if (! $ruangan) {
             return response()->json([
                 'success' => false,
                 'message' => 'Ruangan tidak ditemukan',

@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
@@ -52,10 +52,10 @@ return new class extends Migration
 
             // Foreign key to pegawai table
             $table->foreign('pihak2_kode_pegawai')
-                  ->references('kode_pegawai')
-                  ->on('pegawai')
-                  ->nullOnDelete()
-                  ->cascadeOnUpdate();
+                ->references('kode_pegawai')
+                ->on('pegawai')
+                ->nullOnDelete()
+                ->cascadeOnUpdate();
         });
     }
 

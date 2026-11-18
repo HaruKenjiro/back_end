@@ -69,7 +69,7 @@ class PerencanaanController extends Controller
     public function store(Request $request)
     {
         $jenis = $request->input('jenis', 'Barang');
-        $idRencana = ($jenis === 'Kendaraan' ? 'rk-' : 'rb-') . time() . rand(10, 99);
+        $idRencana = ($jenis === 'Kendaraan' ? 'rk-' : 'rb-').time().rand(10, 99);
 
         $namaBarang = $jenis === 'Kendaraan'
             ? $request->input('nama_kendaraan')
@@ -107,7 +107,7 @@ class PerencanaanController extends Controller
     {
         $rencana = PerencanaanPembelian::where('id_rencana', $id)->first();
 
-        if (!$rencana) {
+        if (! $rencana) {
             return response()->json([
                 'success' => false,
                 'message' => 'Rencana tidak ditemukan',
@@ -143,7 +143,7 @@ class PerencanaanController extends Controller
     {
         $rencana = PerencanaanPembelian::where('id_rencana', $id)->first();
 
-        if (!$rencana) {
+        if (! $rencana) {
             return response()->json([
                 'success' => false,
                 'message' => 'Rencana tidak ditemukan',
@@ -162,7 +162,7 @@ class PerencanaanController extends Controller
     {
         $rencana = PerencanaanPembelian::where('id_rencana', $id)->first();
 
-        if (!$rencana) {
+        if (! $rencana) {
             return response()->json([
                 'success' => false,
                 'message' => 'Rencana tidak ditemukan',

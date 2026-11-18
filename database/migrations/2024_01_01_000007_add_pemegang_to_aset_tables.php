@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
@@ -12,13 +12,13 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('aset_barang', function (Blueprint $table) {
-            if (!Schema::hasColumn('aset_barang', 'pemegang')) {
+            if (! Schema::hasColumn('aset_barang', 'pemegang')) {
                 $table->string('pemegang', 100)->nullable()->after('ruangan');
             }
         });
 
         Schema::table('aset_kendaraan', function (Blueprint $table) {
-            if (!Schema::hasColumn('aset_kendaraan', 'pemegang')) {
+            if (! Schema::hasColumn('aset_kendaraan', 'pemegang')) {
                 $table->string('pemegang', 100)->nullable()->after('no_polisi');
             }
         });

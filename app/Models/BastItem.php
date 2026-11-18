@@ -60,6 +60,7 @@ class BastItem extends Model
         if ($this->jenis_aset === 'Kendaraan') {
             return $this->asetKendaraan;
         }
+
         return $this->asetBarang;
     }
 }

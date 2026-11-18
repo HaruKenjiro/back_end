@@ -35,9 +35,9 @@ class PersediaanController extends Controller
             $search = $request->query('search');
             $query->where(function ($q) use ($search) {
                 $q->where('kode_barang', 'like', "%{$search}%")
-                  ->orWhere('nama_barang', 'like', "%{$search}%")
-                  ->orWhere('satuan', 'like', "%{$search}%")
-                  ->orWhere('keterangan', 'like', "%{$search}%");
+                    ->orWhere('nama_barang', 'like', "%{$search}%")
+                    ->orWhere('satuan', 'like', "%{$search}%")
+                    ->orWhere('keterangan', 'like', "%{$search}%");
             });
         }
 
@@ -47,13 +47,13 @@ class PersediaanController extends Controller
         // Hitung Grand Total untuk bagian footer tabel
         $summary = [
             'total_saldo_awal_qty' => $items->sum('saldo_awal_qty'),
-            'total_saldo_awal_rp' => (float)$items->sum('saldo_awal_rp'),
+            'total_saldo_awal_rp' => (float) $items->sum('saldo_awal_rp'),
             'total_tambah_qty' => $items->sum('tambah_qty'),
-            'total_tambah_rp' => (float)$items->sum('tambah_rp'),
+            'total_tambah_rp' => (float) $items->sum('tambah_rp'),
             'total_kurang_qty' => $items->sum('kurang_qty'),
-            'total_kurang_rp' => (float)$items->sum('kurang_rp'),
+            'total_kurang_rp' => (float) $items->sum('kurang_rp'),
             'total_saldo_akhir_qty' => $items->sum('saldo_akhir_qty'),
-            'total_saldo_akhir_rp' => (float)$items->sum('saldo_akhir_rp'),
+            'total_saldo_akhir_rp' => (float) $items->sum('saldo_akhir_rp'),
         ];
 
         return response()->json([
@@ -108,7 +108,7 @@ class PersediaanController extends Controller
             $validated['tanggal'] = date('Y-m-d');
         }
         if (empty($validated['tahun'])) {
-            $validated['tahun'] = (int)date('Y', strtotime($validated['tanggal']));
+            $validated['tahun'] = (int) date('Y', strtotime($validated['tanggal']));
         }
 
         $item = Persediaan::create($validated);
@@ -159,7 +159,7 @@ class PersediaanController extends Controller
                     $row['tanggal'] = date('Y-m-d');
                 }
                 if (empty($row['tahun'])) {
-                    $row['tahun'] = (int)date('Y', strtotime($row['tanggal']));
+                    $row['tahun'] = (int) date('Y', strtotime($row['tanggal']));
                 }
 
                 if ($mode === 'upsert') {
@@ -182,14 +182,15 @@ class PersediaanController extends Controller
 
             return response()->json([
                 'success' => true,
-                'message' => count($savedItems) . ' data persediaan berhasil diproses (' . $mode . ')',
+                'message' => count($savedItems).' data persediaan berhasil diproses ('.$mode.')',
                 'data' => $savedItems,
             ], 201);
         } catch (\Exception $e) {
             DB::rollBack();
+
             return response()->json([
                 'success' => false,
-                'message' => 'Gagal menyimpan data: ' . $e->getMessage(),
+                'message' => 'Gagal menyimpan data: '.$e->getMessage(),
             ], 500);
         }
     }
@@ -233,7 +234,7 @@ class PersediaanController extends Controller
         ]);
 
         if (isset($validated['tanggal']) && empty($validated['tahun'])) {
-            $validated['tahun'] = (int)date('Y', strtotime($validated['tanggal']));
+            $validated['tahun'] = (int) date('Y', strtotime($validated['tanggal']));
         }
 
         $item->update($validated);

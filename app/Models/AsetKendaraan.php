@@ -10,9 +10,13 @@ class AsetKendaraan extends Model
     use HasFactory;
 
     protected $table = 'aset_kendaraan';
+
     protected $primaryKey = 'kode_aset_kendaraan';
+
     public $incrementing = false;
+
     protected $keyType = 'string';
+
     public $timestamps = false;
 
     protected $fillable = [

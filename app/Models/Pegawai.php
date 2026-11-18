@@ -10,9 +10,13 @@ class Pegawai extends Model
     use HasFactory;
 
     protected $table = 'pegawai';
+
     protected $primaryKey = 'kode_pegawai';
+
     public $incrementing = false;
+
     protected $keyType = 'string';
+
     public $timestamps = false;
 
     protected $fillable = [

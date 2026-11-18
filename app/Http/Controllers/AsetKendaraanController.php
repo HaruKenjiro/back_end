@@ -16,17 +16,17 @@ class AsetKendaraanController extends Controller
             $search = $request->query('search');
             $query->where(function ($q) use ($search) {
                 $q->where('kode_aset_kendaraan', 'like', "%{$search}%")
-                  ->orWhere('nama_kendaraan', 'like', "%{$search}%")
-                  ->orWhere('no_polisi', 'like', "%{$search}%")
-                  ->orWhere('merk_type', 'like', "%{$search}%")
-                  ->orWhere('pabrik', 'like', "%{$search}%")
-                  ->orWhere('asal', 'like', "%{$search}%")
-                  ->orWhere('kode_pegawai', 'like', "%{$search}%")
-                  ->orWhereHas('pegawai', function ($sub) use ($search) {
-                      $sub->where('nama_pegawai', 'like', "%{$search}%")
-                          ->orWhere('nip', 'like', "%{$search}%")
-                          ->orWhere('jabatan', 'like', "%{$search}%");
-                  });
+                    ->orWhere('nama_kendaraan', 'like', "%{$search}%")
+                    ->orWhere('no_polisi', 'like', "%{$search}%")
+                    ->orWhere('merk_type', 'like', "%{$search}%")
+                    ->orWhere('pabrik', 'like', "%{$search}%")
+                    ->orWhere('asal', 'like', "%{$search}%")
+                    ->orWhere('kode_pegawai', 'like', "%{$search}%")
+                    ->orWhereHas('pegawai', function ($sub) use ($search) {
+                        $sub->where('nama_pegawai', 'like', "%{$search}%")
+                            ->orWhere('nip', 'like', "%{$search}%")
+                            ->orWhere('jabatan', 'like', "%{$search}%");
+                    });
             });
         }
 
@@ -94,16 +94,16 @@ class AsetKendaraanController extends Controller
 
     public function store(Request $request)
     {
-        if (!$request->filled('no_polisi')) {
+        if (! $request->filled('no_polisi')) {
             $request->merge(['no_polisi' => '-']);
         }
-        if (!$request->filled('kondisi')) {
+        if (! $request->filled('kondisi')) {
             $request->merge(['kondisi' => 'Baik']);
         }
-        if (!$request->filled('jumlah')) {
+        if (! $request->filled('jumlah')) {
             $request->merge(['jumlah' => 1]);
         }
-        if (!$request->has('nilai') || $request->input('nilai') === '' || is_null($request->input('nilai'))) {
+        if (! $request->has('nilai') || $request->input('nilai') === '' || is_null($request->input('nilai'))) {
             $request->merge(['nilai' => 0]);
         }
 
@@ -132,7 +132,7 @@ class AsetKendaraanController extends Controller
         $data = $request->all();
 
         // If kode_pegawai is not provided but pemegang (name/code) is provided, lookup pegawai
-        if (empty($data['kode_pegawai']) && !empty($data['pemegang']) && $data['pemegang'] !== '-') {
+        if (empty($data['kode_pegawai']) && ! empty($data['pemegang']) && $data['pemegang'] !== '-') {
             $pegawai = Pegawai::where('kode_pegawai', $data['pemegang'])
                 ->orWhere('nama_pegawai', $data['pemegang'])
                 ->first();
@@ -155,7 +155,7 @@ class AsetKendaraanController extends Controller
     {
         $kendaraan = AsetKendaraan::where('kode_aset_kendaraan', $kode)->first();
 
-        if (!$kendaraan) {
+        if (! $kendaraan) {
             return response()->json([
                 'success' => false,
                 'message' => 'Aset kendaraan tidak ditemukan',
@@ -166,7 +166,7 @@ class AsetKendaraanController extends Controller
 
         // If kode_pegawai is not provided but pemegang is provided, lookup pegawai
         if (array_key_exists('pemegang', $data) && empty($data['kode_pegawai'])) {
-            if (!empty($data['pemegang']) && $data['pemegang'] !== '-') {
+            if (! empty($data['pemegang']) && $data['pemegang'] !== '-') {
                 $pegawai = Pegawai::where('kode_pegawai', $data['pemegang'])
                     ->orWhere('nama_pegawai', $data['pemegang'])
                     ->first();
@@ -190,7 +190,7 @@ class AsetKendaraanController extends Controller
     {
         $kendaraan = AsetKendaraan::where('kode_aset_kendaraan', $kode)->first();
 
-        if (!$kendaraan) {
+        if (! $kendaraan) {
             return response()->json([
                 'success' => false,
                 'message' => 'Aset kendaraan tidak ditemukan',
@@ -213,21 +213,21 @@ class AsetKendaraanController extends Controller
             $search = $request->query('search');
             $query->where(function ($q) use ($search) {
                 $q->where('nama_kendaraan', 'like', "%{$search}%")
-                  ->orWhere('kode_aset_kendaraan', 'like', "%{$search}%")
-                  ->orWhereHas('pegawai', function ($sub) use ($search) {
-                      $sub->where('nama_pegawai', 'like', "%{$search}%");
-                  });
+                    ->orWhere('kode_aset_kendaraan', 'like', "%{$search}%")
+                    ->orWhereHas('pegawai', function ($sub) use ($search) {
+                        $sub->where('nama_pegawai', 'like', "%{$search}%");
+                    });
             });
         }
 
         $items = $query->get();
 
         $headers = [
-            "Content-type" => "text/csv",
-            "Content-Disposition" => "attachment; filename=aset_kendaraan_" . date('Y-m-d') . ".csv",
-            "Pragma" => "no-cache",
-            "Cache-Control" => "must-revalidate, post-check=0, pre-check=0",
-            "Expires" => "0"
+            'Content-type' => 'text/csv',
+            'Content-Disposition' => 'attachment; filename=aset_kendaraan_'.date('Y-m-d').'.csv',
+            'Pragma' => 'no-cache',
+            'Cache-Control' => 'must-revalidate, post-check=0, pre-check=0',
+            'Expires' => '0',
         ];
 
         $columns = ['Kode Kendaraan', 'Nama Kendaraan', 'Tahun', 'Register', 'Merk/Type', 'No Polisi', 'Kode Pegawai', 'Pemegang/Pemakai', 'No Mesin', 'No BPKB', 'Pabrik', 'No Rangka', 'Bahan', 'Ukuran', 'Asal', 'Kondisi', 'Jumlah', 'Nilai', 'Keterangan'];

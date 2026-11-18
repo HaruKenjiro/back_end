@@ -15,8 +15,8 @@ class AsetTidakTerpakaiController extends Controller
             $search = $request->query('search');
             $query->where(function ($q) use ($search) {
                 $q->where('kode_aset', 'like', "%{$search}%")
-                  ->orWhere('nama_aset', 'like', "%{$search}%")
-                  ->orWhere('ruangan_or_no_polisi', 'like', "%{$search}%");
+                    ->orWhere('nama_aset', 'like', "%{$search}%")
+                    ->orWhere('ruangan_or_no_polisi', 'like', "%{$search}%");
             });
         }
 
@@ -59,7 +59,7 @@ class AsetTidakTerpakaiController extends Controller
             'tanggal_penarikan' => 'required|date',
         ]);
 
-        $idPengalihan = 'un-' . time() . rand(10, 99);
+        $idPengalihan = 'un-'.time().rand(10, 99);
 
         $item = AsetTidakTerpakai::create([
             'id_pengalihan' => $idPengalihan,
@@ -86,7 +86,7 @@ class AsetTidakTerpakaiController extends Controller
     {
         $item = AsetTidakTerpakai::where('id_pengalihan', $id)->first();
 
-        if (!$item) {
+        if (! $item) {
             return response()->json([
                 'success' => false,
                 'message' => 'Data tidak ditemukan',
@@ -106,11 +106,11 @@ class AsetTidakTerpakaiController extends Controller
         $items = AsetTidakTerpakai::all();
 
         $headers = [
-            "Content-type" => "text/csv",
-            "Content-Disposition" => "attachment; filename=aset_tidak_terpakai_" . date('Y-m-d') . ".csv",
-            "Pragma" => "no-cache",
-            "Cache-Control" => "must-revalidate, post-check=0, pre-check=0",
-            "Expires" => "0"
+            'Content-type' => 'text/csv',
+            'Content-Disposition' => 'attachment; filename=aset_tidak_terpakai_'.date('Y-m-d').'.csv',
+            'Pragma' => 'no-cache',
+            'Cache-Control' => 'must-revalidate, post-check=0, pre-check=0',
+            'Expires' => '0',
         ];
 
         $columns = ['ID Pengalihan', 'Jenis Aset', 'Kode Aset', 'Nama Aset', 'Ruangan / No Polisi', 'Jumlah', 'Alasan Penarikan', 'Tanggal Penarikan', 'Status', 'Nilai Aset', 'Keterangan'];

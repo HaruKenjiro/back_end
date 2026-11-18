@@ -49,24 +49,24 @@ class Persediaan extends Model
     {
         static::saving(function ($item) {
             // Jika tahun belum terisi tetapi tanggal ada, ambil tahun dari tanggal
-            if (empty($item->tahun) && !empty($item->tanggal)) {
-                $item->tahun = (int)date('Y', strtotime($item->tanggal));
+            if (empty($item->tahun) && ! empty($item->tanggal)) {
+                $item->tahun = (int) date('Y', strtotime($item->tanggal));
             } elseif (empty($item->tahun)) {
-                $item->tahun = (int)date('Y');
+                $item->tahun = (int) date('Y');
             }
 
             // Jika saldo_akhir_qty tidak diisi (null), hitung dari saldo awal + tambah - kurang
             if (is_null($item->saldo_akhir_qty)) {
-                $item->saldo_akhir_qty = (int)($item->saldo_awal_qty ?? 0) 
-                                       + (int)($item->tambah_qty ?? 0) 
-                                       - (int)($item->kurang_qty ?? 0);
+                $item->saldo_akhir_qty = (int) ($item->saldo_awal_qty ?? 0)
+                                       + (int) ($item->tambah_qty ?? 0)
+                                       - (int) ($item->kurang_qty ?? 0);
             }
 
             // Jika saldo_akhir_rp tidak diisi (null), hitung dari saldo awal + tambah - kurang
             if (is_null($item->saldo_akhir_rp)) {
-                $item->saldo_akhir_rp = (float)($item->saldo_awal_rp ?? 0) 
-                                      + (float)($item->tambah_rp ?? 0) 
-                                      - (float)($item->kurang_rp ?? 0);
+                $item->saldo_akhir_rp = (float) ($item->saldo_awal_rp ?? 0)
+                                      + (float) ($item->tambah_rp ?? 0)
+                                      - (float) ($item->kurang_rp ?? 0);
             }
         });
     }

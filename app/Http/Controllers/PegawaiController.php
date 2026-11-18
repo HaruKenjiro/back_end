@@ -15,11 +15,11 @@ class PegawaiController extends Controller
             $search = $request->query('search');
             $query->where(function ($q) use ($search) {
                 $q->where('kode_pegawai', 'like', "%{$search}%")
-                  ->orWhere('nama_pegawai', 'like', "%{$search}%")
-                  ->orWhere('nip', 'like', "%{$search}%")
-                  ->orWhere('nik', 'like', "%{$search}%")
-                  ->orWhere('jabatan', 'like', "%{$search}%")
-                  ->orWhere('ruangan', 'like', "%{$search}%");
+                    ->orWhere('nama_pegawai', 'like', "%{$search}%")
+                    ->orWhere('nip', 'like', "%{$search}%")
+                    ->orWhere('nik', 'like', "%{$search}%")
+                    ->orWhere('jabatan', 'like', "%{$search}%")
+                    ->orWhere('ruangan', 'like', "%{$search}%");
             });
         }
 
@@ -32,9 +32,10 @@ class PegawaiController extends Controller
         }
 
         $perPageParam = $request->query('per_page', 10);
-        
-        if ($perPageParam === 'all' || (int)$perPageParam <= 0) {
+
+        if ($perPageParam === 'all' || (int) $perPageParam <= 0) {
             $items = $query->orderBy('nama_pegawai', 'asc')->get();
+
             return response()->json([
                 'success' => true,
                 'data' => $items,
@@ -60,11 +61,11 @@ class PegawaiController extends Controller
     public function store(Request $request)
     {
         // Auto-generate kode_pegawai if not provided
-        if (!$request->filled('kode_pegawai')) {
+        if (! $request->filled('kode_pegawai')) {
             $last = Pegawai::orderBy('kode_pegawai', 'desc')->first();
             $nextNum = 1;
             if ($last && preg_match('/PGW-(\d+)/', $last->kode_pegawai, $m)) {
-                $nextNum = (int)$m[1] + 1;
+                $nextNum = (int) $m[1] + 1;
             } else {
                 $count = Pegawai::count();
                 $nextNum = $count + 1;
@@ -108,7 +109,7 @@ class PegawaiController extends Controller
     {
         $pegawai = Pegawai::where('kode_pegawai', $kode)->first();
 
-        if (!$pegawai) {
+        if (! $pegawai) {
             return response()->json([
                 'success' => false,
                 'message' => 'Data pegawai tidak ditemukan',
@@ -125,7 +126,7 @@ class PegawaiController extends Controller
     {
         $pegawai = Pegawai::where('kode_pegawai', $kode)->first();
 
-        if (!$pegawai) {
+        if (! $pegawai) {
             return response()->json([
                 'success' => false,
                 'message' => 'Data pegawai tidak ditemukan',
@@ -165,7 +166,7 @@ class PegawaiController extends Controller
     {
         $pegawai = Pegawai::where('kode_pegawai', $kode)->first();
 
-        if (!$pegawai) {
+        if (! $pegawai) {
             return response()->json([
                 'success' => false,
                 'message' => 'Data pegawai tidak ditemukan',
