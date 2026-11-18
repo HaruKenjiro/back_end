@@ -2,97 +2,51 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Resources\UserResource;
 use App\Models\User;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Hash;
 
 class AuthController extends Controller
 {
-    public function login(Request $request)
+    public function login(Request $request): JsonResponse
     {
-        $request->validate([
+        $credentials = $request->validate([
             'email' => 'required|email',
-            'password' => 'required',
+            'password' => 'required|string',
         ]);
 
-        $user = User::where('email', strtolower(trim($request->email)))->first();
+        $user = User::where('email', strtolower(trim($credentials['email'])))->first();
 
-        if (!$user) {
+        if (! $user || ! $user->passwordMatches($credentials['password'])) {
             return response()->json([
                 'success' => false,
                 'message' => 'Email atau password salah',
             ], 401);
         }
-
-        $stored = (string) $user->password;
-        if (preg_match('/^\$2[aby]\$/', $stored)) {
-            // Akun lama yang masih berupa hash bcrypt
-            try {
-                $passwordMatches = Hash::check($request->password, $stored);
-            } catch (\RuntimeException $e) {
-                $passwordMatches = false;
-            }
-        } else {
-            // Password disimpan terbaca (plaintext) di database
-            $passwordMatches = hash_equals($stored, (string) $request->password);
-        }
-
-        if (!$passwordMatches) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Email atau password salah',
-            ], 401);
-        }
-
-        $token = $user->createToken('inventaris_token')->plainTextToken;
 
         return response()->json([
             'success' => true,
             'message' => 'Login berhasil',
             'data' => [
-                'token' => $token,
-                'user' => [
-                    'id_user' => $user->id_user,
-                    'nama' => $user->nama,
-                    'email' => $user->email,
-                    'role' => $user->role,
-                    'modul_akses' => is_array($user->modul_akses) 
-                        ? $user->modul_akses 
-                        : ($user->modul_akses ? json_decode($user->modul_akses, true) : null),
-                ],
+                'token' => $user->createToken('inventaris_token')->plainTextToken,
+                'user' => new UserResource($user),
             ],
         ]);
     }
 
-    public function me(Request $request)
+    public function me(Request $request): JsonResponse
     {
-        $user = $request->user();
-
-        if (!$user) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Unauthenticated',
-            ], 401);
-        }
-
         return response()->json([
             'success' => true,
-            'data' => [
-                'id_user' => $user->id_user,
-                'nama' => $user->nama,
-                'email' => $user->email,
-                'role' => $user->role,
-                'modul_akses' => is_array($user->modul_akses) 
-                    ? $user->modul_akses 
-                    : ($user->modul_akses ? json_decode($user->modul_akses, true) : null),
-            ],
+            'data' => new UserResource($request->user()),
         ]);
     }
 
-    public function logout(Request $request)
+    public function logout(Request $request): JsonResponse
     {
         // Hapus hanya token yang sedang dipakai (bukan semua perangkat)
-        $request->user()?->currentAccessToken()?->delete();
+        $request->user()->currentAccessToken()->delete();
 
         return response()->json([
             'success' => true,

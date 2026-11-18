@@ -1,19 +1,16 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\AuthController;
-use App\Http\Controllers\UserController;
-use App\Http\Controllers\RuanganController;
 use App\Http\Controllers\AsetBarangController;
 use App\Http\Controllers\AsetKendaraanController;
-use App\Http\Controllers\PerencanaanController;
 use App\Http\Controllers\AsetTidakTerpakaiController;
-use App\Http\Controllers\ImportKibController;
-use App\Http\Controllers\PegawaiController;
+use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BastController;
+use App\Http\Controllers\PegawaiController;
+use App\Http\Controllers\PerencanaanController;
 use App\Http\Controllers\PersediaanController;
-
-
+use App\Http\Controllers\RuanganController;
+use App\Http\Controllers\UserController;
+use Illuminate\Support\Facades\Route;
 
 // Modul 1: Autentikasi
 Route::prefix('auth')->group(function () {
@@ -33,7 +30,6 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::put('/{id}', [UserController::class, 'update']);
         Route::delete('/{id}', [UserController::class, 'destroy']);
     });
-
 
     // Modul 3: Ruangan
     Route::prefix('ruangan')->group(function () {
@@ -81,11 +77,7 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::delete('/{id}', [AsetTidakTerpakaiController::class, 'destroy']);
     });
 
-    // Modul 8: Import KIB (B) Auto-Split & Reset Data
-    Route::post('/import-kib', [ImportKibController::class, 'import'])->middleware('role:Super Admin,Admin');
-    Route::delete('/reset-inventaris', [ImportKibController::class, 'resetAll'])->middleware('role:Super Admin');
-
-    // Modul 9: Data Pegawai / Pemakai Aset
+    // Modul 8: Data Pegawai / Pemakai Aset
     Route::prefix('pegawai')->group(function () {
         Route::get('/', [PegawaiController::class, 'index']);
         Route::post('/', [PegawaiController::class, 'store']);
@@ -94,7 +86,7 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::delete('/{kode}', [PegawaiController::class, 'destroy']);
     });
 
-    // Modul 10: Surat Berita Acara Serah Terima (BAST)
+    // Modul 9: Surat Berita Acara Serah Terima (BAST)
     Route::prefix('bast')->group(function () {
         Route::get('/generate-nomor', [BastController::class, 'generateNomor']);
         Route::get('/', [BastController::class, 'index']);
@@ -104,7 +96,7 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::delete('/{id}', [BastController::class, 'destroy']);
     });
 
-    // Modul 11: Rekap Persediaan
+    // Modul 10: Rekap Persediaan
     Route::prefix('persediaan')->group(function () {
         Route::get('/periode-list', [PersediaanController::class, 'getPeriodeList']);
         Route::get('/', [PersediaanController::class, 'index']);

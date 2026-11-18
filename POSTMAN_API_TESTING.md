@@ -22,8 +22,12 @@ Setiap kali mau mengetes API di Postman:
    - Pilih radio button **`raw`**
    - Ganti dropdown text di sebelah kanan menjadi **`JSON`**
    - Paste isi format JSON yang ada di panduan ini.
-5. Klik tombol biru **`Send`** di sebelah kanan.
-6. Respon data JSON akan langsung muncul di kotak bawah!
+5. **Semua URL (kecuali login) wajib membawa token.** Login dulu lewat `POST /api/auth/login`
+   (lihat bagian Autentikasi), salin `data.token`, lalu di tab **`Authorization`** pilih
+   **`Bearer Token`** dan tempel token tersebut. Tanpa token, respon akan `401 Unauthenticated`.
+   *(Jika memakai `postman_collection.json`, token tersimpan otomatis setelah request Login.)*
+6. Klik tombol biru **`Send`** di sebelah kanan.
+7. Respon data JSON akan langsung muncul di kotak bawah!
 
 ---
 
@@ -509,53 +513,7 @@ Setiap kali mau mengetes API di Postman:
 
 ---
 
-## 9. 📥 Modul Import KIB & Reset Inventaris
-
-### A. Import Data KIB (Auto-Split Barang & Kendaraan)
-- **Method:** `POST`
-- **URL:**
-  ```text
-  http://127.0.0.1:8000/api/import-kib
-  ```
-- **Tab Body -> raw -> JSON:**
-```json
-{
-  "barang": [
-    {
-      "kode_barang": "BRG-IMP-001",
-      "nama_barang": "Kursi Kerja Staf",
-      "nomor_register": "0001",
-      "merk_type": "Indachi",
-      "tahun": 2023,
-      "kondisi": "Baik",
-      "jumlah": 5,
-      "nilai": 1200000
-    }
-  ],
-  "kendaraan": [
-    {
-      "kode_aset_kendaraan": "KND-IMP-001",
-      "nama_kendaraan": "Yamaha NMAX 155",
-      "no_polisi": "DA 4455 CD",
-      "tahun": 2023,
-      "kondisi": "Baik",
-      "jumlah": 1,
-      "nilai": 32500000
-    }
-  ]
-}
-```
-
-### B. Reset Bersih Seluruh Data Inventaris (Aset Barang & Kendaraan)
-- **Method:** `DELETE`
-- **URL:**
-  ```text
-  http://127.0.0.1:8000/api/reset-inventaris
-  ```
-
----
-
-## 10. 👤 Modul Pengguna (User Management)
+## 9. 👤 Modul Pengguna (User Management) — khusus Super Admin
 
 ### A. Ambil Semua User
 - **Method:** `GET`
@@ -577,7 +535,7 @@ Setiap kali mau mengetes API di Postman:
   "email": "petugas.baru@inventaris.com",
   "password": "password123",
   "role": "Petugas",
-  "modul_akses": ["aset-barang", "bast", "persediaan"]
+  "modul_akses": ["data-inventaris", "surat-bast", "persediaan"]
 }
 ```
 
@@ -590,7 +548,7 @@ Setiap kali mau mengetes API di Postman:
 
 ---
 
-## 11. 🔑 Modul Autentikasi (Login & Profil)
+## 10. 🔑 Modul Autentikasi (Login & Profil)
 
 ### A. Login
 - **Method:** `POST`

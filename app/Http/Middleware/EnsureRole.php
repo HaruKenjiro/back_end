@@ -15,7 +15,7 @@ class EnsureRole
     {
         $user = $request->user();
 
-        if (!$user || !in_array($user->role, $roles, true)) {
+        if (! $user || ! in_array($user->role, $roles, true)) {
             return response()->json([
                 'success' => false,
                 'message' => 'Anda tidak memiliki akses untuk aksi ini',

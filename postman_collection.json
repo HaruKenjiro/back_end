@@ -17,6 +17,16 @@
 			"type": "string"
 		}
 	],
+	"auth": {
+		"type": "bearer",
+		"bearer": [
+			{
+				"key": "token",
+				"value": "{{token}}",
+				"type": "string"
+			}
+		]
+	},
 	"item": [
 		{
 			"name": "1. Autentikasi (Auth)",
@@ -70,10 +80,6 @@
 							{
 								"key": "Accept",
 								"value": "application/json"
-							},
-							{
-								"key": "Authorization",
-								"value": "Bearer {{token}}"
 							}
 						],
 						"url": {
@@ -92,10 +98,6 @@
 							{
 								"key": "Accept",
 								"value": "application/json"
-							},
-							{
-								"key": "Authorization",
-								"value": "Bearer {{token}}"
 							}
 						],
 						"url": {
@@ -119,10 +121,6 @@
 							{
 								"key": "Accept",
 								"value": "application/json"
-							},
-							{
-								"key": "Authorization",
-								"value": "Bearer {{token}}"
 							}
 						],
 						"url": {
@@ -148,10 +146,6 @@
 							{
 								"key": "Accept",
 								"value": "application/json"
-							},
-							{
-								"key": "Authorization",
-								"value": "Bearer {{token}}"
 							}
 						],
 						"body": {
@@ -177,10 +171,6 @@
 							{
 								"key": "Accept",
 								"value": "application/json"
-							},
-							{
-								"key": "Authorization",
-								"value": "Bearer {{token}}"
 							}
 						],
 						"body": {
@@ -202,10 +192,6 @@
 							{
 								"key": "Accept",
 								"value": "application/json"
-							},
-							{
-								"key": "Authorization",
-								"value": "Bearer {{token}}"
 							}
 						],
 						"url": {
@@ -825,55 +811,7 @@
 			]
 		},
 		{
-			"name": "8. Import KIB & Reset Data",
-			"item": [
-				{
-					"name": "Import KIB (B) Auto-Split",
-					"request": {
-						"method": "POST",
-						"header": [
-							{
-								"key": "Content-Type",
-								"value": "application/json"
-							},
-							{
-								"key": "Accept",
-								"value": "application/json"
-							}
-						],
-						"body": {
-							"mode": "raw",
-							"raw": "{\n    \"barang\": [\n        {\n            \"kode_barang\": \"BRG-IMP-001\",\n            \"nama_barang\": \"Kursi Kerja Staff Putar\",\n            \"nomor_register\": \"0001\",\n            \"merk_type\": \"Indachi\",\n            \"ruangan\": \"Ruang Tata Usaha\",\n            \"pemegang\": \"Budi Santoso\",\n            \"tahun\": 2023,\n            \"kondisi\": \"Baik\",\n            \"jumlah\": 5,\n            \"nilai\": 1200000,\n            \"ket\": \"Hasil Import KIB\"\n        }\n    ],\n    \"kendaraan\": [\n        {\n            \"kode_aset_kendaraan\": \"KND-IMP-001\",\n            \"nama_kendaraan\": \"Yamaha Aerox 155\",\n            \"no_polisi\": \"DA 4321 XY\",\n            \"tahun\": 2023,\n            \"merk_type\": \"Yamaha Aerox\",\n            \"kondisi\": \"Baik\",\n            \"jumlah\": 1,\n            \"nilai\": 28000000,\n            \"ket\": \"Hasil Import KIB Kendaraan\"\n        }\n    ]\n}"
-						},
-						"url": {
-							"raw": "{{base_url}}/import-kib",
-							"host": ["{{base_url}}"],
-							"path": ["import-kib"]
-						}
-					}
-				},
-				{
-					"name": "Reset Seluruh Data Inventaris",
-					"request": {
-						"method": "DELETE",
-						"header": [
-							{
-								"key": "Accept",
-								"value": "application/json"
-							}
-						],
-						"url": {
-							"raw": "{{base_url}}/reset-inventaris",
-							"host": ["{{base_url}}"],
-							"path": ["reset-inventaris"]
-						},
-						"description": "PERINGATAN: Menghapus bersih seluruh data aset_barang dan aset_kendaraan."
-					}
-				}
-			]
-		},
-		{
-			"name": "9. Pegawai / Pemakai Aset",
+			"name": "8. Pegawai / Pemakai Aset",
 			"item": [
 				{
 					"name": "List Pegawai",
@@ -986,7 +924,7 @@
 			]
 		},
 		{
-			"name": "10. Berita Acara Serah Terima (BAST)",
+			"name": "9. Berita Acara Serah Terima (BAST)",
 			"item": [
 				{
 					"name": "Generate Nomor BAST Otomatis",
@@ -1113,7 +1051,7 @@
 			]
 		},
 		{
-			"name": "11. Rekap Persediaan (Stok Habis Pakai)",
+			"name": "10. Rekap Persediaan (Stok Habis Pakai)",
 			"item": [
 				{
 					"name": "List Periode Persediaan",
