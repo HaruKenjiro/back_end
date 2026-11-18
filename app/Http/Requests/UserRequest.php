@@ -46,4 +46,27 @@ abstract class UserRequest extends FormRequest
             'modul_akses.*' => ['string', Rule::in(User::MODULES)],
         ];
     }
+
+    /**
+     * Pesan validasi dalam Bahasa Indonesia (ditampilkan langsung di form).
+     *
+     * @return array<string, string>
+     */
+    public function messages(): array
+    {
+        return [
+            'nama.required' => 'Nama wajib diisi.',
+            'nama.max' => 'Nama maksimal :max karakter.',
+            'email.required' => 'Email wajib diisi.',
+            'email.email' => 'Format email tidak valid.',
+            'email.max' => 'Email maksimal :max karakter.',
+            'email.unique' => 'Email sudah dipakai oleh akun lain.',
+            'password.required' => 'Kata sandi wajib diisi.',
+            'password.min' => 'Kata sandi minimal :min karakter.',
+            'role.required' => 'Role wajib dipilih.',
+            'role.in' => 'Role tidak valid.',
+            'modul_akses.array' => 'Format modul akses tidak valid.',
+            'modul_akses.*.in' => 'Modul akses ":input" tidak dikenal.',
+        ];
+    }
 }
