@@ -35,4 +35,31 @@ class BastItem extends Model
     {
         return $this->belongsTo(Bast::class, 'id_bast', 'id_bast');
     }
+
+    /**
+     * Relasi ke AsetBarang (jika jenis_aset = 'Barang')
+     */
+    public function asetBarang()
+    {
+        return $this->belongsTo(AsetBarang::class, 'kode_aset', 'kode_barang');
+    }
+
+    /**
+     * Relasi ke AsetKendaraan (jika jenis_aset = 'Kendaraan')
+     */
+    public function asetKendaraan()
+    {
+        return $this->belongsTo(AsetKendaraan::class, 'kode_aset', 'kode_aset_kendaraan');
+    }
+
+    /**
+     * Helper: ambil relasi aset yang tepat berdasarkan jenis_aset
+     */
+    public function getAsetAttribute()
+    {
+        if ($this->jenis_aset === 'Kendaraan') {
+            return $this->asetKendaraan;
+        }
+        return $this->asetBarang;
+    }
 }

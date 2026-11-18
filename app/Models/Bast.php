@@ -60,4 +60,12 @@ class Bast extends Model
     {
         return $this->belongsTo(Pegawai::class, 'pihak2_kode_pegawai', 'kode_pegawai');
     }
+
+    /**
+     * Relasi ke User yang membuat BAST
+     */
+    public function creator()
+    {
+        return $this->belongsTo(User::class, 'created_by', 'id_user');
+    }
 }

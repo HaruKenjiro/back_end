@@ -28,5 +28,19 @@ class PerencanaanPembelian extends Model
         'pabrik',
         'kegunaan_dinas',
         'dibuat_pada',
+        'dibuat_oleh',
     ];
+
+    protected $casts = [
+        'dibuat_pada' => 'datetime',
+        'estimasi_harga' => 'float',
+    ];
+
+    /**
+     * Relasi ke User yang membuat perencanaan pembelian
+     */
+    public function dibuatOleh()
+    {
+        return $this->belongsTo(User::class, 'dibuat_oleh', 'id_user');
+    }
 }

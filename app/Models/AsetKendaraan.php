@@ -41,4 +41,20 @@ class AsetKendaraan extends Model
     {
         return $this->belongsTo(Pegawai::class, 'kode_pegawai', 'kode_pegawai');
     }
+
+    /**
+     * Relasi ke data aset tidak terpakai
+     */
+    public function asetTidakTerpakai()
+    {
+        return $this->hasMany(AsetTidakTerpakai::class, 'kode_aset', 'kode_aset_kendaraan');
+    }
+
+    /**
+     * Relasi ke item BAST yang menggunakan kendaraan ini
+     */
+    public function bastItems()
+    {
+        return $this->hasMany(BastItem::class, 'kode_aset', 'kode_aset_kendaraan');
+    }
 }

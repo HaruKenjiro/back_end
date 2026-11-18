@@ -13,7 +13,7 @@ class AsetTidakTerpakai extends Model
     protected $primaryKey = 'id_pengalihan';
     public $incrementing = false;
     protected $keyType = 'string';
-    public $timestamps = false;
+    public $timestamps = true;
 
     protected $fillable = [
         'id_pengalihan',
@@ -27,5 +27,45 @@ class AsetTidakTerpakai extends Model
         'status',
         'nilai_aset',
         'ket',
+        'created_by',
     ];
+
+    protected $casts = [
+        'tanggal_penarikan' => 'date:Y-m-d',
+    ];
+
+    /**
+     * Relasi ke AsetBarang (jika jenis_aset = 'Barang')
+     */
+    public function asetBarang()
+    {
+        return $this->belongsTo(AsetBarang::class, 'kode_aset', 'kode_barang');
+    }
+
+    /**
+     * Relasi ke AsetKendaraan (jika jenis_aset = 'Kendaraan')
+     */
+    public function asetKendaraan()
+    {
+        return $this->belongsTo(AsetKendaraan::class, 'kode_aset', 'kode_aset_kendaraan');
+    }
+
+    /**
+     * Relasi ke User yang menginput data pengalihan
+     */
+    public function createdBy()
+    {
+        return $this->belongsTo(User::class, 'created_by', 'id_user');
+    }
+
+    /**
+     * Helper: ambil relasi aset yang tepat berdasarkan jenis_aset
+     */
+    public function getAsetAttribute()
+    {
+        if ($this->jenis_aset === 'Kendaraan') {
+            return $this->asetKendaraan;
+        }
+        return $this->asetBarang;
+    }
 }

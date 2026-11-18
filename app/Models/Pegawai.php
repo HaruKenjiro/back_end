@@ -37,4 +37,20 @@ class Pegawai extends Model
     {
         return $this->hasMany(AsetKendaraan::class, 'kode_pegawai', 'kode_pegawai');
     }
+
+    /**
+     * Relasi ke BAST dimana pegawai ini sebagai pihak penerima (Pihak II)
+     */
+    public function bastSebagaiPenerima()
+    {
+        return $this->hasMany(Bast::class, 'pihak2_kode_pegawai', 'kode_pegawai');
+    }
+
+    /**
+     * Relasi ke ruangan yang dikelola pegawai ini sebagai PJ
+     */
+    public function ruanganDikelola()
+    {
+        return $this->hasMany(Ruangan::class, 'kode_pegawai_pj', 'kode_pegawai');
+    }
 }

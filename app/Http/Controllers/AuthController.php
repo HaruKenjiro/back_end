@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Str;
 
 class AuthController extends Controller
 {
@@ -25,15 +24,17 @@ class AuthController extends Controller
             ], 401);
         }
 
-        $passwordMatches = false;
-        if ($user->password === $request->password) {
-            $passwordMatches = true;
-        } else {
+        $stored = (string) $user->password;
+        if (preg_match('/^\$2[aby]\$/', $stored)) {
+            // Akun lama yang masih berupa hash bcrypt
             try {
-                $passwordMatches = Hash::check($request->password, $user->password);
-            } catch (\Throwable $e) {
+                $passwordMatches = Hash::check($request->password, $stored);
+            } catch (\RuntimeException $e) {
                 $passwordMatches = false;
             }
+        } else {
+            // Password disimpan terbaca (plaintext) di database
+            $passwordMatches = hash_equals($stored, (string) $request->password);
         }
 
         if (!$passwordMatches) {
@@ -43,9 +44,7 @@ class AuthController extends Controller
             ], 401);
         }
 
-        $token = method_exists($user, 'createToken')
-            ? $user->createToken('inventaris_token')->plainTextToken
-            : '1|' . Str::random(40);
+        $token = $user->createToken('inventaris_token')->plainTextToken;
 
         return response()->json([
             'success' => true,
@@ -70,10 +69,6 @@ class AuthController extends Controller
         $user = $request->user();
 
         if (!$user) {
-            $user = User::first();
-        }
-
-        if (!$user) {
             return response()->json([
                 'success' => false,
                 'message' => 'Unauthenticated',
@@ -96,9 +91,8 @@ class AuthController extends Controller
 
     public function logout(Request $request)
     {
-        if ($request->user() && method_exists($request->user(), 'tokens')) {
-            $request->user()->tokens()->delete();
-        }
+        // Hapus hanya token yang sedang dipakai (bukan semua perangkat)
+        $request->user()?->currentAccessToken()?->delete();
 
         return response()->json([
             'success' => true,

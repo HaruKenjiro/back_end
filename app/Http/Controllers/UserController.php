@@ -31,7 +31,6 @@ class UserController extends Controller
                 'id_user' => $u->id_user,
                 'nama' => $u->nama,
                 'email' => $u->email,
-                'password' => $u->password,
                 'role' => $u->role,
                 'modul_akses' => is_array($u->modul_akses) 
                     ? $u->modul_akses 
@@ -56,7 +55,7 @@ class UserController extends Controller
             'modul_akses' => 'nullable',
         ]);
 
-        $idUser = 'USR-' . time() . rand(10, 99);
+        $idUser = 'USR-' . strtoupper(Str::ulid());
 
         $modulAkses = $request->modul_akses;
         if (is_string($modulAkses)) {
@@ -82,7 +81,6 @@ class UserController extends Controller
                 'id_user' => $user->id_user,
                 'nama' => $user->nama,
                 'email' => $user->email,
-                'password' => $user->password,
                 'role' => $user->role,
                 'modul_akses' => $user->modul_akses,
             ],
@@ -140,14 +138,13 @@ class UserController extends Controller
                 'id_user' => $user->id_user,
                 'nama' => $user->nama,
                 'email' => $user->email,
-                'password' => $user->password,
                 'role' => $user->role,
                 'modul_akses' => $user->modul_akses,
             ],
         ]);
     }
 
-    public function destroy($id)
+    public function destroy(Request $request, $id)
     {
         $user = User::where('id_user', $id)->first();
 
@@ -156,6 +153,13 @@ class UserController extends Controller
                 'success' => false,
                 'message' => 'User tidak ditemukan',
             ], 404);
+        }
+
+        if ($user->id_user === $request->user()->id_user) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Anda tidak dapat menghapus akun sendiri',
+            ], 403);
         }
 
         if ($user->email === 'admin@inventaris.com') {

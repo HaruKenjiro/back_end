@@ -1,0 +1,1270 @@
+{
+	"info": {
+		"_postman_id": "inventaris-disnakertrans-api-collection",
+		"name": "API Inventaris & Aset (Disnakertrans)",
+		"description": "Koleksi lengkap Postman API untuk Aplikasi Manajemen Inventaris Aset & Barang Disnakertrans. Dilengkapi variabel environment otomatis dan test scripts.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"variable": [
+		{
+			"key": "base_url",
+			"value": "http://127.0.0.1:8000/api",
+			"type": "string"
+		},
+		{
+			"key": "token",
+			"value": "",
+			"type": "string"
+		}
+	],
+	"item": [
+		{
+			"name": "1. Autentikasi (Auth)",
+			"item": [
+				{
+					"name": "Login",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var jsonData = pm.response.json();",
+									"if (jsonData.success && jsonData.data && jsonData.data.token) {",
+									"    pm.collectionVariables.set(\"token\", jsonData.data.token);",
+									"    console.log(\"Token tersimpan:\", jsonData.data.token);",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"email\": \"admin@inventaris.com\",\n    \"password\": \"admin123\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/auth/login",
+							"host": ["{{base_url}}"],
+							"path": ["auth", "login"]
+						},
+						"description": "Login ke sistem inventaris. Script otomatis akan menyimpan token ke variable collection."
+					}
+				},
+				{
+					"name": "User Profile (Me)",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/auth/me",
+							"host": ["{{base_url}}"],
+							"path": ["auth", "me"]
+						},
+						"description": "Mengambil info profil user yang sedang login."
+					}
+				},
+				{
+					"name": "Logout",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/auth/logout",
+							"host": ["{{base_url}}"],
+							"path": ["auth", "logout"]
+						},
+						"description": "Logout dan menghapus sesi token."
+					}
+				}
+			]
+		},
+		{
+			"name": "2. Kelola Akun Pengguna (Users)",
+			"item": [
+				{
+					"name": "List Users",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/users?search=&role=",
+							"host": ["{{base_url}}"],
+							"path": ["users"],
+							"query": [
+								{ "key": "search", "value": "" },
+								{ "key": "role", "value": "" }
+							]
+						}
+					}
+				},
+				{
+					"name": "Tambah User Baru",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"nama\": \"Staf Pengelola Baru\",\n    \"email\": \"staf.baru@inventaris.com\",\n    \"password\": \"password123\",\n    \"role\": \"Petugas\",\n    \"modul_akses\": [\"aset-barang\", \"bast\", \"persediaan\"]\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/users",
+							"host": ["{{base_url}}"],
+							"path": ["users"]
+						}
+					}
+				},
+				{
+					"name": "Update User",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"nama\": \"Staf Pengelola Updated\",\n    \"role\": \"Petugas\",\n    \"modul_akses\": [\"aset-barang\", \"aset-kendaraan\", \"bast\", \"persediaan\"]\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/users/USR-003",
+							"host": ["{{base_url}}"],
+							"path": ["users", "USR-003"]
+						}
+					}
+				},
+				{
+					"name": "Hapus User",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/users/USR-003",
+							"host": ["{{base_url}}"],
+							"path": ["users", "USR-003"]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "3. Ruangan",
+			"item": [
+				{
+					"name": "List Ruangan",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/ruangan?search=",
+							"host": ["{{base_url}}"],
+							"path": ["ruangan"],
+							"query": [
+								{ "key": "search", "value": "" }
+							]
+						}
+					}
+				},
+				{
+					"name": "Tambah Ruangan",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"id_ruangan\": \"RNG-010\",\n    \"nama_ruangan\": \"Ruang Bidang Hubungan Industrial\",\n    \"gedung\": \"Gedung Utama\",\n    \"lantai\": \"Lantai 2\",\n    \"penanggung_jawab\": \"Budi Santoso\",\n    \"ket\": \"Ruang staf bidang HI\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/ruangan",
+							"host": ["{{base_url}}"],
+							"path": ["ruangan"]
+						}
+					}
+				},
+				{
+					"name": "Detail Ruangan",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/ruangan/RNG-010",
+							"host": ["{{base_url}}"],
+							"path": ["ruangan", "RNG-010"]
+						}
+					}
+				},
+				{
+					"name": "Update Ruangan",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"nama_ruangan\": \"Ruang Hubungan Industrial & Syaker\",\n    \"gedung\": \"Gedung Utama\",\n    \"lantai\": \"Lantai 2\",\n    \"penanggung_jawab\": \"Budi Santoso\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/ruangan/RNG-010",
+							"host": ["{{base_url}}"],
+							"path": ["ruangan", "RNG-010"]
+						}
+					}
+				},
+				{
+					"name": "Hapus Ruangan",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/ruangan/RNG-010",
+							"host": ["{{base_url}}"],
+							"path": ["ruangan", "RNG-010"]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "4. Aset Barang (KIB B)",
+			"item": [
+				{
+					"name": "List Aset Barang",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/aset-barang?search=&kondisi=semua&tahun=&ruangan=semua&per_page=10&page=1",
+							"host": ["{{base_url}}"],
+							"path": ["aset-barang"],
+							"query": [
+								{ "key": "search", "value": "" },
+								{ "key": "kondisi", "value": "semua" },
+								{ "key": "tahun", "value": "" },
+								{ "key": "ruangan", "value": "semua" },
+								{ "key": "per_page", "value": "10" },
+								{ "key": "page", "value": "1" }
+							]
+						}
+					}
+				},
+				{
+					"name": "Tambah Aset Barang",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"kode_barang\": \"BRG-TEST-001\",\n    \"nama_barang\": \"Laptop Lenovo ThinkPad E14\",\n    \"nomor_register\": \"0001\",\n    \"merk_type\": \"Lenovo ThinkPad E14 Gen 4\",\n    \"ruangan\": \"Ruang Tata Usaha\",\n    \"kode_pegawai\": \"PGW-001\",\n    \"tahun\": 2024,\n    \"bahan\": \"Aluminium / Polikarbonat\",\n    \"ukuran\": \"14 Inci\",\n    \"asal\": \"Pengadaan APBD\",\n    \"kondisi\": \"Baik\",\n    \"jumlah\": 1,\n    \"nilai\": 12500000,\n    \"ket\": \"Unit baru untuk staf\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/aset-barang",
+							"host": ["{{base_url}}"],
+							"path": ["aset-barang"]
+						}
+					}
+				},
+				{
+					"name": "Update Aset Barang",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"nama_barang\": \"Laptop Lenovo ThinkPad E14 (Updated)\",\n    \"kondisi\": \"Baik\",\n    \"nilai\": 12000000,\n    \"ket\": \"Sudah diinstal OS dan aplikasi perkantoran\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/aset-barang/BRG-TEST-001",
+							"host": ["{{base_url}}"],
+							"path": ["aset-barang", "BRG-TEST-001"]
+						}
+					}
+				},
+				{
+					"name": "Hapus Aset Barang",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/aset-barang/BRG-TEST-001",
+							"host": ["{{base_url}}"],
+							"path": ["aset-barang", "BRG-TEST-001"]
+						}
+					}
+				},
+				{
+					"name": "Export CSV Aset Barang",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/aset-barang/export/csv?search=",
+							"host": ["{{base_url}}"],
+							"path": ["aset-barang", "export", "csv"],
+							"query": [
+								{ "key": "search", "value": "" }
+							]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "5. Aset Kendaraan",
+			"item": [
+				{
+					"name": "List Aset Kendaraan",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/aset-kendaraan?search=&kondisi=semua&tahun=&per_page=10&page=1",
+							"host": ["{{base_url}}"],
+							"path": ["aset-kendaraan"],
+							"query": [
+								{ "key": "search", "value": "" },
+								{ "key": "kondisi", "value": "semua" },
+								{ "key": "tahun", "value": "" },
+								{ "key": "per_page", "value": "10" },
+								{ "key": "page", "value": "1" }
+							]
+						}
+					}
+				},
+				{
+					"name": "Tambah Aset Kendaraan",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"kode_aset_kendaraan\": \"KND-TEST-001\",\n    \"nama_kendaraan\": \"Toyota Hilux Double Cabin\",\n    \"no_polisi\": \"DA 8888 BB\",\n    \"kode_pegawai\": \"PGW-001\",\n    \"tahun\": 2023,\n    \"register\": \"0001\",\n    \"merk_type\": \"Toyota Hilux 2.4 G 4x4\",\n    \"no_mesin\": \"2GD-FTV-998877\",\n    \"no_bpkb\": \"K-12345678\",\n    \"pabrik\": \"Toyota\",\n    \"no_rangka\": \"MROKZ34GX7012\",\n    \"bahan\": \"Metal / Besi\",\n    \"ukuran\": \"2400 CC\",\n    \"asal\": \"Pengadaan APBD\",\n    \"kondisi\": \"Baik\",\n    \"jumlah\": 1,\n    \"nilai\": 450000000,\n    \"ket\": \"Kendaraan operasional dinas luar / monitoring\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/aset-kendaraan",
+							"host": ["{{base_url}}"],
+							"path": ["aset-kendaraan"]
+						}
+					}
+				},
+				{
+					"name": "Update Aset Kendaraan",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"nama_kendaraan\": \"Toyota Hilux Double Cabin (Updated)\",\n    \"kondisi\": \"Baik\",\n    \"ket\": \"Sudah servis berkala 10.000 KM\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/aset-kendaraan/KND-TEST-001",
+							"host": ["{{base_url}}"],
+							"path": ["aset-kendaraan", "KND-TEST-001"]
+						}
+					}
+				},
+				{
+					"name": "Hapus Aset Kendaraan",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/aset-kendaraan/KND-TEST-001",
+							"host": ["{{base_url}}"],
+							"path": ["aset-kendaraan", "KND-TEST-001"]
+						}
+					}
+				},
+				{
+					"name": "Export CSV Aset Kendaraan",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/aset-kendaraan/export/csv?search=",
+							"host": ["{{base_url}}"],
+							"path": ["aset-kendaraan", "export", "csv"],
+							"query": [
+								{ "key": "search", "value": "" }
+							]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "6. Perencanaan Pembelian",
+			"item": [
+				{
+					"name": "List Rencana Pembelian",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/perencanaan?search=&status=&prioritas=",
+							"host": ["{{base_url}}"],
+							"path": ["perencanaan"],
+							"query": [
+								{ "key": "search", "value": "" },
+								{ "key": "status", "value": "" },
+								{ "key": "prioritas", "value": "" }
+							]
+						}
+					}
+				},
+				{
+					"name": "Tambah Rencana (Barang)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"jenis\": \"Barang\",\n    \"nama_barang\": \"Scanner Fujitsu ScanSnap iX1600\",\n    \"estimasi_harga\": 8500000,\n    \"jumlah\": 2,\n    \"prioritas\": \"Tinggi\",\n    \"status\": \"Menunggu Persetujuan\",\n    \"kategori\": \"Peralatan Kantor / Arsip\",\n    \"ruangan_alokasi\": \"Ruang Arsip\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/perencanaan",
+							"host": ["{{base_url}}"],
+							"path": ["perencanaan"]
+						}
+					}
+				},
+				{
+					"name": "Tambah Rencana (Kendaraan)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"jenis\": \"Kendaraan\",\n    \"nama_kendaraan\": \"Sepeda Motor Honda PCX 160\",\n    \"estimasi_harga\": 34000000,\n    \"jumlah\": 1,\n    \"prioritas\": \"Medium\",\n    \"status\": \"Menunggu Persetujuan\",\n    \"merk_type\": \"Honda PCX 160 CBS\",\n    \"pabrik\": \"Astra Honda Motor\",\n    \"kegunaan_dinas\": \"Operasional Pengantar Berkas\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/perencanaan",
+							"host": ["{{base_url}}"],
+							"path": ["perencanaan"]
+						}
+					}
+				},
+				{
+					"name": "Update Rencana",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"estimasi_harga\": 9000000,\n    \"prioritas\": \"Tinggi\",\n    \"status\": \"Menunggu Persetujuan\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/perencanaan/rb-001",
+							"host": ["{{base_url}}"],
+							"path": ["perencanaan", "rb-001"]
+						}
+					}
+				},
+				{
+					"name": "Validasi / Setujui Rencana",
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"status\": \"Disetujui\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/perencanaan/rb-001/validasi",
+							"host": ["{{base_url}}"],
+							"path": ["perencanaan", "rb-001", "validasi"]
+						}
+					}
+				},
+				{
+					"name": "Import Rencana ke Aset Barang",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"kode_barang\": \"BRG-RCN-001\",\n    \"nama_barang\": \"Scanner Fujitsu ScanSnap iX1600\",\n    \"nomor_register\": \"0001\",\n    \"merk_type\": \"Fujitsu iX1600\",\n    \"ruangan\": \"Ruang Arsip\",\n    \"tahun\": 2024,\n    \"kondisi\": \"Baik\",\n    \"jumlah\": 2,\n    \"nilai\": 8500000,\n    \"asal\": \"Pengadaan APBD\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/perencanaan/rb-001/import-barang",
+							"host": ["{{base_url}}"],
+							"path": ["perencanaan", "rb-001", "import-barang"]
+						}
+					}
+				},
+				{
+					"name": "Import Rencana ke Aset Kendaraan",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"kode_aset_kendaraan\": \"KND-RCN-001\",\n    \"nama_kendaraan\": \"Sepeda Motor Honda PCX 160\",\n    \"no_polisi\": \"DA 7777 CC\",\n    \"tahun\": 2024,\n    \"register\": \"0001\",\n    \"merk_type\": \"Honda PCX 160\",\n    \"kondisi\": \"Baik\",\n    \"jumlah\": 1,\n    \"nilai\": 34000000,\n    \"asal\": \"Pengadaan APBD\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/perencanaan/rk-001/import-kendaraan",
+							"host": ["{{base_url}}"],
+							"path": ["perencanaan", "rk-001", "import-kendaraan"]
+						}
+					}
+				},
+				{
+					"name": "Hapus Rencana",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/perencanaan/rb-001",
+							"host": ["{{base_url}}"],
+							"path": ["perencanaan", "rb-001"]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "7. Aset Tidak Terpakai / Rusak",
+			"item": [
+				{
+					"name": "List Aset Tidak Terpakai",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/aset-tidak-terpakai?search=&jenis=semua&alasan=semua",
+							"host": ["{{base_url}}"],
+							"path": ["aset-tidak-terpakai"],
+							"query": [
+								{ "key": "search", "value": "" },
+								{ "key": "jenis", "value": "semua" },
+								{ "key": "alasan", "value": "semua" }
+							]
+						}
+					}
+				},
+				{
+					"name": "Catat Penarikan Aset",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"jenis_aset\": \"Barang\",\n    \"kode_aset\": \"BRG-002\",\n    \"nama_aset\": \"Printer HP LaserJet P1102\",\n    \"ruangan_or_no_polisi\": \"Ruang Tata Usaha\",\n    \"jumlah\": 1,\n    \"alasan_penarikan\": \"Rusak Berat (Mati Total)\",\n    \"tanggal_penarikan\": \"2024-10-26\",\n    \"status\": \"Dihapuskan\",\n    \"nilai_aset\": 1500000,\n    \"ket\": \"Board power supply terbakar dan sparepart langka\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/aset-tidak-terpakai",
+							"host": ["{{base_url}}"],
+							"path": ["aset-tidak-terpakai"]
+						}
+					}
+				},
+				{
+					"name": "Hapus Data Penarikan",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/aset-tidak-terpakai/un-001",
+							"host": ["{{base_url}}"],
+							"path": ["aset-tidak-terpakai", "un-001"]
+						}
+					}
+				},
+				{
+					"name": "Export CSV Aset Tidak Terpakai",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/aset-tidak-terpakai/export/csv",
+							"host": ["{{base_url}}"],
+							"path": ["aset-tidak-terpakai", "export", "csv"]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "8. Import KIB & Reset Data",
+			"item": [
+				{
+					"name": "Import KIB (B) Auto-Split",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"barang\": [\n        {\n            \"kode_barang\": \"BRG-IMP-001\",\n            \"nama_barang\": \"Kursi Kerja Staff Putar\",\n            \"nomor_register\": \"0001\",\n            \"merk_type\": \"Indachi\",\n            \"ruangan\": \"Ruang Tata Usaha\",\n            \"pemegang\": \"Budi Santoso\",\n            \"tahun\": 2023,\n            \"kondisi\": \"Baik\",\n            \"jumlah\": 5,\n            \"nilai\": 1200000,\n            \"ket\": \"Hasil Import KIB\"\n        }\n    ],\n    \"kendaraan\": [\n        {\n            \"kode_aset_kendaraan\": \"KND-IMP-001\",\n            \"nama_kendaraan\": \"Yamaha Aerox 155\",\n            \"no_polisi\": \"DA 4321 XY\",\n            \"tahun\": 2023,\n            \"merk_type\": \"Yamaha Aerox\",\n            \"kondisi\": \"Baik\",\n            \"jumlah\": 1,\n            \"nilai\": 28000000,\n            \"ket\": \"Hasil Import KIB Kendaraan\"\n        }\n    ]\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/import-kib",
+							"host": ["{{base_url}}"],
+							"path": ["import-kib"]
+						}
+					}
+				},
+				{
+					"name": "Reset Seluruh Data Inventaris",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/reset-inventaris",
+							"host": ["{{base_url}}"],
+							"path": ["reset-inventaris"]
+						},
+						"description": "PERINGATAN: Menghapus bersih seluruh data aset_barang dan aset_kendaraan."
+					}
+				}
+			]
+		},
+		{
+			"name": "9. Pegawai / Pemakai Aset",
+			"item": [
+				{
+					"name": "List Pegawai",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/pegawai?search=&ruangan=semua&jabatan=semua&per_page=10&page=1",
+							"host": ["{{base_url}}"],
+							"path": ["pegawai"],
+							"query": [
+								{ "key": "search", "value": "" },
+								{ "key": "ruangan", "value": "semua" },
+								{ "key": "jabatan", "value": "semua" },
+								{ "key": "per_page", "value": "10" },
+								{ "key": "page", "value": "1" }
+							]
+						}
+					}
+				},
+				{
+					"name": "Tambah Pegawai Baru",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"kode_pegawai\": \"PGW-099\",\n    \"nama_pegawai\": \"Muhammad Rizqi, S.Kom\",\n    \"nip\": \"199505052024011001\",\n    \"nik\": \"6371050505950002\",\n    \"jabatan\": \"Analis Sistem Informasi\",\n    \"ruangan\": \"Ruang Tata Usaha\",\n    \"pangkat\": \"Penata Muda / III/a\",\n    \"no_hp\": \"082155556677\",\n    \"ket\": \"Pemegang aset laptop & printer\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/pegawai",
+							"host": ["{{base_url}}"],
+							"path": ["pegawai"]
+						}
+					}
+				},
+				{
+					"name": "Detail Pegawai",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/pegawai/PGW-099",
+							"host": ["{{base_url}}"],
+							"path": ["pegawai", "PGW-099"]
+						}
+					}
+				},
+				{
+					"name": "Update Pegawai",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"nama_pegawai\": \"Muhammad Rizqi, S.Kom, M.Kom\",\n    \"jabatan\": \"Pranata Komputer Ahli Muda\",\n    \"no_hp\": \"082155559999\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/pegawai/PGW-099",
+							"host": ["{{base_url}}"],
+							"path": ["pegawai", "PGW-099"]
+						}
+					}
+				},
+				{
+					"name": "Hapus Pegawai",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/pegawai/PGW-099",
+							"host": ["{{base_url}}"],
+							"path": ["pegawai", "PGW-099"]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "10. Berita Acara Serah Terima (BAST)",
+			"item": [
+				{
+					"name": "Generate Nomor BAST Otomatis",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/bast/generate-nomor",
+							"host": ["{{base_url}}"],
+							"path": ["bast", "generate-nomor"]
+						}
+					}
+				},
+				{
+					"name": "List Dokumen BAST",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/bast?search=&status=semua",
+							"host": ["{{base_url}}"],
+							"path": ["bast"],
+							"query": [
+								{ "key": "search", "value": "" },
+								{ "key": "status", "value": "semua" }
+							]
+						}
+					}
+				},
+				{
+					"name": "Buat Dokumen BAST Baru",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"nomor_surat\": \"000.2.3.2/001/Disnakertrans/2026\",\n    \"tanggal_bast\": \"2026-10-26\",\n    \"jenis_penggunaan\": \"Penggunaan Tetap\",\n    \"tempat_serah_terima\": \"Banjarmasin\",\n    \"pihak1_nama\": \"Administrator Utama\",\n    \"pihak1_nip\": \"198001012005011001\",\n    \"pihak1_jabatan\": \"Pengurus Barang Pengguna\",\n    \"pihak1_unit\": \"Disnakertrans Prov. Kalsel\",\n    \"pihak1_pangkat\": \"Pembina / IV/a\",\n    \"pihak1_alamat\": \"Jl. A. Yani Km 6 Banjarmasin\",\n    \"pihak2_nama\": \"Budi Santoso\",\n    \"pihak2_nip\": \"199201012020121001\",\n    \"pihak2_jabatan\": \"Pranata Komputer\",\n    \"pihak2_ruangan\": \"Ruang Tata Usaha\",\n    \"pihak2_pangkat\": \"Penata Muda / III/a\",\n    \"pihak2_alamat\": \"Jl. Gatot Subroto No. 12\",\n    \"pihak2_kode_pegawai\": \"PGW-001\",\n    \"pakai_mengetahui\": true,\n    \"mengetahui_nama\": \"Ir. H. Siswanto, M.T.\",\n    \"mengetahui_nip\": \"197501011998031002\",\n    \"mengetahui_jabatan\": \"Kepala Dinas\",\n    \"catatan_klausul\": \"Barang diserahkan dalam kondisi baik dan wajib dipelihara sesuai ketentuan.\",\n    \"status\": \"Disetujui\",\n    \"items\": [\n        {\n            \"jenis_aset\": \"Barang\",\n            \"kode_aset\": \"BRG-001\",\n            \"nama_aset\": \"Laptop Dell Latitude 5420\",\n            \"nomor_register\": \"0001\",\n            \"merk_type\": \"Dell Latitude 5420\",\n            \"tahun\": \"2023\",\n            \"kondisi_saat_serah\": \"Baik\",\n            \"kelengkapan\": \"Unit Laptop, Charger Original, Tas Laptop\",\n            \"catatan\": \"Kondisi mulus\"\n        }\n    ]\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/bast",
+							"host": ["{{base_url}}"],
+							"path": ["bast"]
+						}
+					}
+				},
+				{
+					"name": "Detail Dokumen BAST",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/bast/BAST-001",
+							"host": ["{{base_url}}"],
+							"path": ["bast", "BAST-001"]
+						}
+					}
+				},
+				{
+					"name": "Update Dokumen BAST",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"status\": \"Disetujui\",\n    \"catatan_klausul\": \"Catatan klausul telah diperbarui\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/bast/BAST-001",
+							"host": ["{{base_url}}"],
+							"path": ["bast", "BAST-001"]
+						}
+					}
+				},
+				{
+					"name": "Hapus Dokumen BAST",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/bast/BAST-001",
+							"host": ["{{base_url}}"],
+							"path": ["bast", "BAST-001"]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "11. Rekap Persediaan (Stok Habis Pakai)",
+			"item": [
+				{
+					"name": "List Periode Persediaan",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/persediaan/periode-list",
+							"host": ["{{base_url}}"],
+							"path": ["persediaan", "periode-list"]
+						}
+					}
+				},
+				{
+					"name": "List Persediaan",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/persediaan?tahun=&tanggal=&periode=semua&search=",
+							"host": ["{{base_url}}"],
+							"path": ["persediaan"],
+							"query": [
+								{ "key": "tahun", "value": "" },
+								{ "key": "tanggal", "value": "" },
+								{ "key": "periode", "value": "semua" },
+								{ "key": "search", "value": "" }
+							]
+						}
+					}
+				},
+				{
+					"name": "Tambah Persediaan (Single)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"tanggal\": \"2024-10-26\",\n    \"tahun\": 2024,\n    \"periode\": \"Semester 2\",\n    \"kode_barang\": \"PSD-ATK-01\",\n    \"nama_barang\": \"Kertas HVS A4 80 Gram Sinar Dunia\",\n    \"satuan\": \"Rim\",\n    \"saldo_awal_qty\": 50,\n    \"saldo_awal_rp\": 2750000,\n    \"tambah_qty\": 20,\n    \"tambah_rp\": 1100000,\n    \"kurang_qty\": 15,\n    \"kurang_rp\": 825000,\n    \"saldo_akhir_qty\": 55,\n    \"saldo_akhir_rp\": 3025000,\n    \"keterangan\": \"Pengadaan ATK Rutin Dinas\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/persediaan",
+							"host": ["{{base_url}}"],
+							"path": ["persediaan"]
+						}
+					}
+				},
+				{
+					"name": "Batch Store / Import Persediaan",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"mode\": \"upsert\",\n    \"items\": [\n        {\n            \"tanggal\": \"2024-10-26\",\n            \"tahun\": 2024,\n            \"periode\": \"Semester 2\",\n            \"kode_barang\": \"PSD-ATK-02\",\n            \"nama_barang\": \"Ballpoint Pilot G2 0.7mm Hitam\",\n            \"satuan\": \"Lusin\",\n            \"saldo_awal_qty\": 10,\n            \"saldo_awal_rp\": 350000,\n            \"tambah_qty\": 10,\n            \"tambah_rp\": 350000,\n            \"kurang_qty\": 5,\n            \"kurang_rp\": 175000,\n            \"saldo_akhir_qty\": 15,\n            \"saldo_akhir_rp\": 525000,\n            \"keterangan\": \"ATK Ruang TU\"\n        }\n    ]\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/persediaan/batch",
+							"host": ["{{base_url}}"],
+							"path": ["persediaan", "batch"]
+						}
+					}
+				},
+				{
+					"name": "Detail Persediaan",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/persediaan/1",
+							"host": ["{{base_url}}"],
+							"path": ["persediaan", "1"]
+						}
+					}
+				},
+				{
+					"name": "Update Persediaan",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"kurang_qty\": 20,\n    \"saldo_akhir_qty\": 50,\n    \"keterangan\": \"Penyesuaian stok akhir bulan\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/persediaan/1",
+							"host": ["{{base_url}}"],
+							"path": ["persediaan", "1"]
+						}
+					}
+				},
+				{
+					"name": "Hapus Persediaan",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/persediaan/1",
+							"host": ["{{base_url}}"],
+							"path": ["persediaan", "1"]
+						}
+					}
+				}
+			]
+		}
+	]
+}
