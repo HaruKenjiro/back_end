@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\AsetBarang;
 use App\Models\Pegawai;
 use App\Models\Ruangan;
+use App\Support\KodeGenerator;
 use Illuminate\Http\Request;
 
 class AsetBarangController extends Controller
@@ -98,6 +99,10 @@ class AsetBarangController extends Controller
         if (! $request->has('nilai') && $request->has('harga')) {
             $request->merge(['nilai' => $request->input('harga')]);
         }
+        // Kode dibuat server jika dikosongkan (berurutan, tidak bentrok dengan kode yang ada)
+        if (! $request->filled('kode_barang')) {
+            $request->merge(['kode_barang' => KodeGenerator::next('aset_barang', 'kode_barang', 'BRG')]);
+        }
         if (! $request->filled('kondisi')) {
             $request->merge(['kondisi' => 'Baik']);
         }
@@ -166,6 +171,11 @@ class AsetBarangController extends Controller
                 'message' => 'Aset barang tidak ditemukan',
             ], 404);
         }
+
+        $request->validate([
+            'kode_barang' => 'sometimes|required|string|max:50|unique:aset_barang,kode_barang,'.$aset->kode_barang.',kode_barang',
+            'nama_barang' => 'sometimes|required|string|max:100',
+        ]);
 
         $data = $request->all();
 

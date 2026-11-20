@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Pegawai;
+use App\Rules\UniqueIfFilled;
 use Illuminate\Http\Request;
 
 class PegawaiController extends Controller
@@ -76,8 +77,8 @@ class PegawaiController extends Controller
         $request->validate([
             'kode_pegawai' => 'required|string|max:50|unique:pegawai,kode_pegawai',
             'nama_pegawai' => 'required|string|max:100',
-            'nip' => 'nullable|string|max:50',
-            'nik' => 'nullable|string|max:50',
+            'nip' => ['nullable', 'string', 'max:50', new UniqueIfFilled('pegawai', 'nip')],
+            'nik' => ['nullable', 'string', 'max:50', new UniqueIfFilled('pegawai', 'nik')],
             'jabatan' => 'nullable|string|max:100',
             'ruangan' => 'nullable|string|max:100',
             'pangkat' => 'nullable|string|max:50',
@@ -135,8 +136,8 @@ class PegawaiController extends Controller
 
         $request->validate([
             'nama_pegawai' => 'sometimes|required|string|max:100',
-            'nip' => 'nullable|string|max:50',
-            'nik' => 'nullable|string|max:50',
+            'nip' => ['nullable', 'string', 'max:50', new UniqueIfFilled('pegawai', 'nip', $pegawai->kode_pegawai, 'kode_pegawai')],
+            'nik' => ['nullable', 'string', 'max:50', new UniqueIfFilled('pegawai', 'nik', $pegawai->kode_pegawai, 'kode_pegawai')],
             'jabatan' => 'nullable|string|max:100',
             'ruangan' => 'nullable|string|max:100',
             'pangkat' => 'nullable|string|max:50',

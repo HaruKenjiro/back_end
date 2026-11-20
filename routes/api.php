@@ -74,6 +74,7 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/export/csv', [AsetTidakTerpakaiController::class, 'exportCsv']);
         Route::get('/', [AsetTidakTerpakaiController::class, 'index']);
         Route::post('/', [AsetTidakTerpakaiController::class, 'store']);
+        Route::put('/{id}', [AsetTidakTerpakaiController::class, 'update']);
         Route::delete('/{id}', [AsetTidakTerpakaiController::class, 'destroy']);
     });
 

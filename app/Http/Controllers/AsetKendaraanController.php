@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\AsetKendaraan;
 use App\Models\Pegawai;
+use App\Support\KodeGenerator;
 use Illuminate\Http\Request;
 
 class AsetKendaraanController extends Controller
@@ -97,6 +98,10 @@ class AsetKendaraanController extends Controller
         if (! $request->filled('no_polisi')) {
             $request->merge(['no_polisi' => '-']);
         }
+        // Kode dibuat server jika dikosongkan (berurutan, tidak bentrok dengan kode yang ada)
+        if (! $request->filled('kode_aset_kendaraan')) {
+            $request->merge(['kode_aset_kendaraan' => KodeGenerator::next('aset_kendaraan', 'kode_aset_kendaraan', 'KND')]);
+        }
         if (! $request->filled('kondisi')) {
             $request->merge(['kondisi' => 'Baik']);
         }
@@ -141,6 +146,8 @@ class AsetKendaraanController extends Controller
             }
         }
 
+        $request->validate(AsetKendaraan::identityRules());
+
         $kendaraan = AsetKendaraan::create($data);
         $kendaraan->load('pegawai');
 
@@ -161,6 +168,12 @@ class AsetKendaraanController extends Controller
                 'message' => 'Aset kendaraan tidak ditemukan',
             ], 404);
         }
+
+        $request->validate([
+            'kode_aset_kendaraan' => 'sometimes|required|string|max:50|unique:aset_kendaraan,kode_aset_kendaraan,'.$kendaraan->kode_aset_kendaraan.',kode_aset_kendaraan',
+            'nama_kendaraan' => 'sometimes|required|string|max:100',
+            ...AsetKendaraan::identityRules($kendaraan->kode_aset_kendaraan),
+        ]);
 
         $data = $request->all();
 

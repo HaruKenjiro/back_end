@@ -4,8 +4,10 @@ namespace App\Http\Controllers;
 
 use App\Models\Bast;
 use App\Models\BastItem;
+use App\Support\KodeGenerator;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 
 class BastController extends Controller
 {
@@ -54,7 +56,7 @@ class BastController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'nomor_surat' => 'required|string|max:100',
+            'nomor_surat' => 'required|string|max:100|unique:bast,nomor_surat',
             'tanggal_bast' => 'required|string',
             'jenis_penggunaan' => 'nullable|string|max:50',
             'pihak1_nama' => 'required|string|max:150',
@@ -63,11 +65,8 @@ class BastController extends Controller
         ]);
 
         return DB::transaction(function () use ($request) {
-            // Generate id_bast unik jika belum ada dari frontend
-            $idBast = $request->input('id_bast');
-            if (! $idBast) {
-                $idBast = 'BAST-'.time().'-'.rand(100, 999);
-            }
+            // ID selalu dibuat server (ULID) agar tidak bentrok
+            $idBast = KodeGenerator::unique('BAST-');
 
             $bast = Bast::create([
                 'id_bast' => $idBast,
@@ -164,6 +163,13 @@ class BastController extends Controller
                 'message' => 'Dokumen BAST tidak ditemukan',
             ], 404);
         }
+
+        $request->validate([
+            'nomor_surat' => [
+                'sometimes', 'required', 'string', 'max:100',
+                Rule::unique('bast', 'nomor_surat')->ignore($bast->id_bast, 'id_bast'),
+            ],
+        ]);
 
         return DB::transaction(function () use ($request, $bast) {
             $bast->update($request->only([

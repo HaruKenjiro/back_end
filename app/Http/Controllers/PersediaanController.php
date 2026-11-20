@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Persediaan;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 
 class PersediaanController extends Controller
 {
@@ -111,6 +112,8 @@ class PersediaanController extends Controller
             $validated['tahun'] = (int) date('Y', strtotime($validated['tanggal']));
         }
 
+        $this->ensureNotDuplicate($validated['kode_barang'], $validated['tanggal']);
+
         $item = Persediaan::create($validated);
 
         return response()->json([
@@ -163,9 +166,9 @@ class PersediaanController extends Controller
                 }
 
                 if ($mode === 'upsert') {
-                    // Cek kode_barang agar tidak terjadi data terdobel
+                    // Cek kode_barang + tanggal agar tidak terjadi data terdobel
                     $existing = Persediaan::where('kode_barang', $row['kode_barang'])
-                        ->where('tahun', $row['tahun'])
+                        ->whereDate('tanggal', $row['tanggal'])
                         ->first();
 
                     if ($existing) {
@@ -237,6 +240,12 @@ class PersediaanController extends Controller
             $validated['tahun'] = (int) date('Y', strtotime($validated['tanggal']));
         }
 
+        $this->ensureNotDuplicate(
+            $validated['kode_barang'] ?? $item->kode_barang,
+            $validated['tanggal'] ?? $item->tanggal,
+            $item->id,
+        );
+
         $item->update($validated);
 
         return response()->json([
@@ -258,5 +267,21 @@ class PersediaanController extends Controller
             'success' => true,
             'message' => 'Data persediaan berhasil dihapus',
         ]);
+    }
+
+    /**
+     * Satu kode barang hanya boleh punya satu baris persediaan per tanggal.
+     */
+    private function ensureNotDuplicate(string $kodeBarang, mixed $tanggal, ?int $ignoreId = null): void
+    {
+        validator(
+            ['kode_barang' => $kodeBarang],
+            ['kode_barang' => [
+                Rule::unique('persediaan', 'kode_barang')
+                    ->where(fn ($q) => $q->whereDate('tanggal', $tanggal))
+                    ->ignore($ignoreId),
+            ]],
+            ['kode_barang.unique' => 'Barang dengan kode ":input" sudah tercatat pada tanggal ini.'],
+        )->validate();
     }
 }

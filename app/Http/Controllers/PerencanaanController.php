@@ -5,7 +5,10 @@ namespace App\Http\Controllers;
 use App\Models\AsetBarang;
 use App\Models\AsetKendaraan;
 use App\Models\PerencanaanPembelian;
+use App\Support\KodeGenerator;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class PerencanaanController extends Controller
 {
@@ -69,7 +72,7 @@ class PerencanaanController extends Controller
     public function store(Request $request)
     {
         $jenis = $request->input('jenis', 'Barang');
-        $idRencana = ($jenis === 'Kendaraan' ? 'rk-' : 'rb-').time().rand(10, 99);
+        $idRencana = KodeGenerator::unique($jenis === 'Kendaraan' ? 'rk-' : 'rb-');
 
         $namaBarang = $jenis === 'Kendaraan'
             ? $request->input('nama_kendaraan')
@@ -181,15 +184,22 @@ class PerencanaanController extends Controller
 
     public function importBarang(Request $request, $id)
     {
+        if ($error = $this->ensureApprovedPlan($id)) {
+            return $error;
+        }
+
         $request->validate([
             'kode_barang' => 'required|string|max:50|unique:aset_barang,kode_barang',
             'nama_barang' => 'required|string|max:100',
         ]);
 
-        $aset = AsetBarang::create($request->all());
+        // Simpan aset & hapus rencana dalam satu transaksi (tidak bisa terimpor dua kali)
+        $aset = DB::transaction(function () use ($request, $id) {
+            $aset = AsetBarang::create($request->all());
+            PerencanaanPembelian::where('id_rencana', $id)->delete();
 
-        // Delete from perencanaan after import
-        PerencanaanPembelian::where('id_rencana', $id)->delete();
+            return $aset;
+        });
 
         return response()->json([
             'success' => true,
@@ -200,21 +210,53 @@ class PerencanaanController extends Controller
 
     public function importKendaraan(Request $request, $id)
     {
+        if ($error = $this->ensureApprovedPlan($id)) {
+            return $error;
+        }
+
         $request->validate([
             'kode_aset_kendaraan' => 'required|string|max:50|unique:aset_kendaraan,kode_aset_kendaraan',
             'nama_kendaraan' => 'required|string|max:100',
             'no_polisi' => 'required|string|max:50',
+            ...AsetKendaraan::identityRules(),
         ]);
 
-        $kendaraan = AsetKendaraan::create($request->all());
+        // Simpan aset & hapus rencana dalam satu transaksi (tidak bisa terimpor dua kali)
+        $kendaraan = DB::transaction(function () use ($request, $id) {
+            $kendaraan = AsetKendaraan::create($request->all());
+            PerencanaanPembelian::where('id_rencana', $id)->delete();
 
-        // Delete from perencanaan after import
-        PerencanaanPembelian::where('id_rencana', $id)->delete();
+            return $kendaraan;
+        });
 
         return response()->json([
             'success' => true,
             'message' => 'Berhasil dimasukkan ke Data Inventaris Kendaraan',
             'data' => $kendaraan,
         ], 201);
+    }
+
+    /**
+     * Rencana harus ada dan sudah disetujui sebelum dimasukkan ke inventaris.
+     */
+    private function ensureApprovedPlan(string $id): ?JsonResponse
+    {
+        $rencana = PerencanaanPembelian::find($id);
+
+        if (! $rencana) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Rencana tidak ditemukan (mungkin sudah dimasukkan ke inventaris).',
+            ], 404);
+        }
+
+        if ($rencana->status !== 'Disetujui') {
+            return response()->json([
+                'success' => false,
+                'message' => 'Rencana harus disetujui terlebih dahulu.',
+            ], 422);
+        }
+
+        return null;
     }
 }

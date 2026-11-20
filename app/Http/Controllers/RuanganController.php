@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Ruangan;
+use App\Rules\UniqueIfFilled;
 use Illuminate\Http\Request;
 
 class RuanganController extends Controller
@@ -39,7 +40,7 @@ class RuanganController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'nama_ruangan' => 'required|string|max:150',
+            'nama_ruangan' => ['required', 'string', 'max:150', new UniqueIfFilled('ruangan', 'nama_ruangan')],
             'gedung' => 'nullable|string|max:100',
             'lantai' => 'nullable|string|max:50',
             'penanggung_jawab' => 'nullable|string|max:100',
@@ -107,7 +108,7 @@ class RuanganController extends Controller
         }
 
         $request->validate([
-            'nama_ruangan' => 'sometimes|required|string|max:150',
+            'nama_ruangan' => ['sometimes', 'required', 'string', 'max:150', new UniqueIfFilled('ruangan', 'nama_ruangan', $ruangan->id_ruangan, 'id_ruangan')],
             'gedung' => 'nullable|string|max:100',
             'lantai' => 'nullable|string|max:50',
             'penanggung_jawab' => 'nullable|string|max:100',

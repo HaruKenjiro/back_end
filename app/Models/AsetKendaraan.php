@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Rules\UniqueIfFilled;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
@@ -18,6 +19,24 @@ class AsetKendaraan extends Model
     protected $keyType = 'string';
 
     public $timestamps = false;
+
+    /** Kolom identitas yang tidak boleh sama antar kendaraan. */
+    public const IDENTITY_COLUMNS = ['no_polisi', 'no_rangka', 'no_mesin', 'no_bpkb'];
+
+    /**
+     * Aturan validasi agar No. Polisi / Rangka / Mesin / BPKB tidak dobel.
+     *
+     * @return array<string, array<int, UniqueIfFilled>>
+     */
+    public static function identityRules(?string $ignoreKode = null): array
+    {
+        $rules = [];
+        foreach (self::IDENTITY_COLUMNS as $column) {
+            $rules[$column] = [new UniqueIfFilled('aset_kendaraan', $column, $ignoreKode, 'kode_aset_kendaraan')];
+        }
+
+        return $rules;
+    }
 
     protected $fillable = [
         'kode_aset_kendaraan',
