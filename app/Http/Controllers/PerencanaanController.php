@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\AsetBarang;
 use App\Models\AsetKendaraan;
 use App\Models\PerencanaanPembelian;
+use App\Rules\UniqueIfFilled;
 use App\Support\KodeGenerator;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -229,23 +230,45 @@ class PerencanaanController extends Controller
             return $error;
         }
 
+        $rencana = PerencanaanPembelian::find($id);
+        $jumlah = max(1, (int) $rencana->jumlah);
+
+        // Setiap unit dicatat sebagai satu baris aset dengan kode & register sendiri
         $request->validate([
-            'kode_barang' => 'required|string|max:50|unique:aset_barang,kode_barang',
             'nama_barang' => 'required|string|max:100',
+            'units' => 'required|array|size:'.$jumlah,
+            'units.*.kode_barang' => 'required|string|max:50|distinct:ignore_case|unique:aset_barang,kode_barang',
+            'units.*.nomor_register' => 'nullable|string|max:50|distinct:ignore_case',
+        ], [
+            'units.required' => 'Data unit wajib diisi.',
+            'units.size' => 'Jumlah unit harus sama dengan jumlah rencana (:size unit).',
+            'units.*.kode_barang.required' => 'Kode barang unit :position wajib diisi.',
+            'units.*.kode_barang.distinct' => 'Kode barang unit :position sama dengan unit lain.',
+            'units.*.kode_barang.unique' => 'Kode barang unit :position sudah dipakai di Data Inventaris.',
+            'units.*.nomor_register.distinct' => 'Nomor register unit :position sama dengan unit lain.',
         ]);
 
-        // Simpan aset & hapus rencana dalam satu transaksi (tidak bisa terimpor dua kali)
-        $aset = DB::transaction(function () use ($request, $id) {
-            $aset = AsetBarang::create($request->all());
+        $shared = $request->except(['units', 'jumlah', 'kode_barang', 'nomor_register']);
+
+        $asets = DB::transaction(function () use ($request, $shared, $id) {
+            $asets = [];
+            foreach ($request->input('units') as $unit) {
+                $asets[] = AsetBarang::create([
+                    ...$shared,
+                    'kode_barang' => trim($unit['kode_barang']),
+                    'nomor_register' => trim((string) ($unit['nomor_register'] ?? '')) ?: '-',
+                    'jumlah' => 1,
+                ]);
+            }
             PerencanaanPembelian::where('id_rencana', $id)->delete();
 
-            return $aset;
+            return $asets;
         });
 
         return response()->json([
             'success' => true,
-            'message' => 'Berhasil dimasukkan ke Data Inventaris Barang',
-            'data' => $aset,
+            'message' => count($asets).' unit berhasil dimasukkan ke Data Inventaris Barang',
+            'data' => $asets,
         ], 201);
     }
 
@@ -255,25 +278,64 @@ class PerencanaanController extends Controller
             return $error;
         }
 
+        $rencana = PerencanaanPembelian::find($id);
+        $jumlah = max(1, (int) $rencana->jumlah);
+
+        // Setiap kendaraan dicatat terpisah dengan identitasnya sendiri
         $request->validate([
-            'kode_aset_kendaraan' => 'required|string|max:50|unique:aset_kendaraan,kode_aset_kendaraan',
             'nama_kendaraan' => 'required|string|max:100',
-            'no_polisi' => 'required|string|max:50',
-            ...AsetKendaraan::identityRules(),
+            'units' => 'required|array|size:'.$jumlah,
+            'units.*.kode_aset_kendaraan' => 'required|string|max:50|distinct:ignore_case|unique:aset_kendaraan,kode_aset_kendaraan',
+            'units.*.no_polisi' => ['required', 'string', 'max:50', 'distinct:ignore_case', new UniqueIfFilled('aset_kendaraan', 'no_polisi')],
+            'units.*.no_rangka' => ['nullable', 'string', 'max:50', 'distinct:ignore_case', new UniqueIfFilled('aset_kendaraan', 'no_rangka')],
+            'units.*.no_mesin' => ['nullable', 'string', 'max:50', 'distinct:ignore_case', new UniqueIfFilled('aset_kendaraan', 'no_mesin')],
+            'units.*.no_bpkb' => ['nullable', 'string', 'max:50', 'distinct:ignore_case', new UniqueIfFilled('aset_kendaraan', 'no_bpkb')],
+            'units.*.register' => 'nullable|string|max:50|distinct:ignore_case',
+        ], [
+            'units.required' => 'Data unit wajib diisi.',
+            'units.size' => 'Jumlah unit harus sama dengan jumlah rencana (:size unit).',
+            'units.*.kode_aset_kendaraan.required' => 'Kode kendaraan unit :position wajib diisi.',
+            'units.*.kode_aset_kendaraan.distinct' => 'Kode kendaraan unit :position sama dengan unit lain.',
+            'units.*.kode_aset_kendaraan.unique' => 'Kode kendaraan unit :position sudah dipakai di Data Inventaris.',
+            'units.*.no_polisi.required' => 'Nomor polisi unit :position wajib diisi.',
+            'units.*.no_polisi.distinct' => 'Nomor polisi unit :position sama dengan unit lain.',
+            'units.*.no_rangka.distinct' => 'Nomor rangka unit :position sama dengan unit lain.',
+            'units.*.no_mesin.distinct' => 'Nomor mesin unit :position sama dengan unit lain.',
+            'units.*.no_bpkb.distinct' => 'Nomor BPKB unit :position sama dengan unit lain.',
+            'units.*.register.distinct' => 'Nomor register unit :position sama dengan unit lain.',
+        ], [
+            'units.*.no_polisi' => 'Nomor polisi unit :position',
+            'units.*.no_rangka' => 'Nomor rangka unit :position',
+            'units.*.no_mesin' => 'Nomor mesin unit :position',
+            'units.*.no_bpkb' => 'Nomor BPKB unit :position',
         ]);
 
-        // Simpan aset & hapus rencana dalam satu transaksi (tidak bisa terimpor dua kali)
-        $kendaraan = DB::transaction(function () use ($request, $id) {
-            $kendaraan = AsetKendaraan::create($request->all());
+        $shared = $request->except(['units', 'jumlah', 'kode_aset_kendaraan', 'no_polisi', 'no_rangka', 'no_mesin', 'no_bpkb', 'register']);
+
+        $kendaraans = DB::transaction(function () use ($request, $shared, $id) {
+            $kendaraans = [];
+            foreach ($request->input('units') as $unit) {
+                $isi = fn (string $key) => trim((string) ($unit[$key] ?? '')) ?: '-';
+                $kendaraans[] = AsetKendaraan::create([
+                    ...$shared,
+                    'kode_aset_kendaraan' => trim($unit['kode_aset_kendaraan']),
+                    'no_polisi' => trim($unit['no_polisi']),
+                    'no_rangka' => $isi('no_rangka'),
+                    'no_mesin' => $isi('no_mesin'),
+                    'no_bpkb' => $isi('no_bpkb'),
+                    'register' => $isi('register'),
+                    'jumlah' => 1,
+                ]);
+            }
             PerencanaanPembelian::where('id_rencana', $id)->delete();
 
-            return $kendaraan;
+            return $kendaraans;
         });
 
         return response()->json([
             'success' => true,
-            'message' => 'Berhasil dimasukkan ke Data Inventaris Kendaraan',
-            'data' => $kendaraan,
+            'message' => count($kendaraans).' unit berhasil dimasukkan ke Data Inventaris Kendaraan',
+            'data' => $kendaraans,
         ], 201);
     }
 
