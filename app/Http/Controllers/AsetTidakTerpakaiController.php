@@ -73,7 +73,7 @@ class AsetTidakTerpakaiController extends Controller
             'alasan_penarikan' => 'required|string',
             'tanggal_penarikan' => 'required|date',
         ], [
-            'kode_aset.unique' => 'Aset ini sudah tercatat sebagai aset tidak terpakai.',
+            'kode_aset.unique' => 'Aset ini sudah tercatat sebagai aset non-aktif.',
         ]);
 
         // Catat penarikan & keluarkan aset dari inventaris aktif dalam satu transaksi,
@@ -110,7 +110,7 @@ class AsetTidakTerpakaiController extends Controller
     }
 
     /**
-     * Ubah keterangan (termasuk foto) / status data aset tidak terpakai.
+     * Ubah keterangan (termasuk foto) / status data aset non-aktif.
      */
     public function update(Request $request, $id)
     {
@@ -133,7 +133,7 @@ class AsetTidakTerpakaiController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'Data aset tidak terpakai berhasil diperbarui',
+            'message' => 'Data aset non-aktif berhasil diperbarui',
             'data' => $item,
         ]);
     }
@@ -153,7 +153,7 @@ class AsetTidakTerpakaiController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'Data aset tidak terpakai berhasil dihapus',
+            'message' => 'Data aset non-aktif berhasil dihapus',
         ]);
     }
 

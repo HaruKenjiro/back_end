@@ -66,7 +66,7 @@ class AsetKendaraan extends Model
     }
 
     /**
-     * Relasi ke data aset tidak terpakai
+     * Relasi ke data aset non-aktif
      */
     public function asetTidakTerpakai()
     {
