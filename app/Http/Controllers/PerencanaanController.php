@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\AsetBarang;
 use App\Models\AsetKendaraan;
 use App\Models\PerencanaanPembelian;
+use App\Models\Ruangan;
 use App\Rules\UniqueIfFilled;
 use App\Support\KodeGenerator;
 use Illuminate\Http\JsonResponse;
@@ -84,6 +85,7 @@ class PerencanaanController extends Controller
             : $request->input('kategori');
 
         $ruanganAlokasi = $request->input('ruangan_alokasi') ?? $request->input('ruangan') ?? $request->input('id_ruangan');
+        Ruangan::daftarkanJikaBaru($ruanganAlokasi);
 
         $rencana = PerencanaanPembelian::create([
             'id_rencana' => $idRencana,
@@ -122,6 +124,7 @@ class PerencanaanController extends Controller
         $namaBarang = $request->input('nama_barang') ?? $request->input('nama_kendaraan') ?? $rencana->nama_barang;
         $kategori = $request->input('kategori') ?? $request->input('merk_type') ?? $rencana->kategori;
         $ruanganAlokasi = $request->input('ruangan_alokasi') ?? $request->input('ruangan') ?? $request->input('id_ruangan') ?? $rencana->ruangan_alokasi;
+        Ruangan::daftarkanJikaBaru($ruanganAlokasi);
 
         $rencana->update([
             'jenis' => $jenis,
@@ -251,6 +254,7 @@ class PerencanaanController extends Controller
         $shared = $request->except(['units', 'jumlah', 'kode_barang', 'nomor_register']);
 
         $asets = DB::transaction(function () use ($request, $shared, $id) {
+            Ruangan::daftarkanJikaBaru($shared['ruangan'] ?? null);
             $asets = [];
             foreach ($request->input('units') as $unit) {
                 $asets[] = AsetBarang::create([

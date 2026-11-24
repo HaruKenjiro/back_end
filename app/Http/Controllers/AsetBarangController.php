@@ -151,6 +151,7 @@ class AsetBarangController extends Controller
             }
         }
 
+        Ruangan::daftarkanJikaBaru($data['ruangan'] ?? null);
         $aset = AsetBarang::create($data);
         $aset->load('pegawai');
 
@@ -207,6 +208,9 @@ class AsetBarangController extends Controller
             }
         }
 
+        if (array_key_exists('ruangan', $data)) {
+            Ruangan::daftarkanJikaBaru($data['ruangan']);
+        }
         $aset->update($data);
         $aset->load('pegawai');
 
