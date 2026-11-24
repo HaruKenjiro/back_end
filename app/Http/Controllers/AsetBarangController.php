@@ -85,6 +85,15 @@ class AsetBarangController extends Controller
         return response()->json([
             'success' => true,
             'data' => $data,
+            // Daftar tahun yang benar-benar ada di data (seluruh tabel, tanpa filter) untuk dropdown filter
+            'tahun_list' => AsetBarang::query()
+                ->whereNotNull('tahun')
+                ->where('tahun', '>', 0)
+                ->distinct()
+                ->orderByDesc('tahun')
+                ->pluck('tahun')
+                ->map(fn ($t) => (int) $t)
+                ->values(),
             'pagination' => [
                 'current_page' => $paginated->currentPage(),
                 'per_page' => $paginated->perPage(),
