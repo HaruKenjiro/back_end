@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Pegawai;
+use App\Models\Ruangan;
 use App\Rules\UniqueIfFilled;
 use Illuminate\Http\Request;
 
@@ -86,6 +87,8 @@ class PegawaiController extends Controller
             'ket' => 'nullable|string',
         ]);
 
+        Ruangan::daftarkanJikaBaru($request->input('ruangan'));
+
         $pegawai = Pegawai::create([
             'kode_pegawai' => $request->kode_pegawai,
             'nama_pegawai' => $request->nama_pegawai,
@@ -144,6 +147,10 @@ class PegawaiController extends Controller
             'no_hp' => 'nullable|string|max:50',
             'ket' => 'nullable|string',
         ]);
+
+        if ($request->has('ruangan')) {
+            Ruangan::daftarkanJikaBaru($request->input('ruangan'));
+        }
 
         $pegawai->update($request->only([
             'nama_pegawai',
