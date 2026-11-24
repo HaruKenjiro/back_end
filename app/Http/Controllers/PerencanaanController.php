@@ -172,13 +172,54 @@ class PerencanaanController extends Controller
             ], 404);
         }
 
+        $request->validate([
+            'status' => 'sometimes|required|in:Disetujui,Menunggu Persetujuan,Ditolak',
+            'jumlah_disetujui' => 'nullable|integer|min:1|max:'.max(1, (int) $rencana->jumlah),
+        ], [
+            'jumlah_disetujui.min' => 'Jumlah disetujui minimal 1 unit.',
+            'jumlah_disetujui.max' => 'Jumlah disetujui tidak boleh melebihi :max unit yang direncanakan.',
+        ]);
+
         $status = $request->input('status', 'Disetujui');
-        $rencana->update(['status' => $status]);
+
+        if ($rencana->status === 'Ditolak' && $status === 'Disetujui') {
+            return response()->json([
+                'success' => false,
+                'message' => 'Rencana ini sudah ditolak dan tidak dapat disetujui.',
+            ], 422);
+        }
+
+        $jumlahDisetujui = (int) ($request->input('jumlah_disetujui') ?? $rencana->jumlah);
+        $jumlahDitolak = (int) $rencana->jumlah - $jumlahDisetujui;
+
+        // Disetujui sebagian (mis. 2 dari 3 unit karena dana terbatas):
+        // baris asli = unit disetujui, sisa unit dicatat sebagai baris baru berstatus Ditolak.
+        $ditolak = DB::transaction(function () use ($rencana, $status, $jumlahDisetujui, $jumlahDitolak) {
+            $ditolak = null;
+
+            if ($status === 'Disetujui' && $jumlahDitolak > 0) {
+                $ditolak = $rencana->replicate();
+                $ditolak->id_rencana = KodeGenerator::unique($rencana->jenis === 'Kendaraan' ? 'rk-' : 'rb-');
+                $ditolak->jumlah = $jumlahDitolak;
+                $ditolak->status = 'Ditolak';
+                $ditolak->save();
+
+                $rencana->jumlah = $jumlahDisetujui;
+            }
+
+            $rencana->status = $status;
+            $rencana->save();
+
+            return $ditolak;
+        });
 
         return response()->json([
             'success' => true,
-            'message' => 'Rencana pembelian telah divalidasi/disetujui',
+            'message' => $ditolak
+                ? "{$jumlahDisetujui} unit disetujui, {$jumlahDitolak} unit ditolak"
+                : 'Rencana pembelian telah divalidasi/disetujui',
             'data' => $rencana,
+            'ditolak' => $ditolak,
         ]);
     }
 
